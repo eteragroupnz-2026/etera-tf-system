@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>ETERA · 过境设施合规系统 / TF Compliance System</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#A2124C">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ETERA TF">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Archivo+Expanded:wght@600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap');
+
+:root{
+  --bg:#EDEFEC; --panel:#FFFFFF; --ink:#1A211D; --ink-soft:#5B6560; --hair:#D8DAD3;
+  --magenta:#A2124C; --magenta-ink:#5E0A2C; --magenta-bg:#FBE7EE;
+  --amber:#B87310; --amber-ink:#5C3A08; --amber-bg:#FBEEDA;
+  --green:#2D6B47; --green-ink:#173D28; --green-bg:#E4F0E6;
+  --blue:#1E5FA8; --blue-bg:#E4EEF8;
+  --red:#B23A2E; --red-bg:#FBEAE6;
+  --radius:10px;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+body{ background:var(--bg); color:var(--ink); font-family:'Inter',sans-serif; font-size:15.5px; line-height:1.55; }
+.mono{font-family:'IBM Plex Mono',monospace;}
+.disp{font-family:'Archivo Expanded',sans-serif; font-weight:700;}
+
+.bi{ display:flex; flex-direction:column; gap:1px; }
+.bi-zh{ font-weight:inherit; }
+.bi-en{ font-size:0.82em; color:var(--ink-soft); font-weight:400; letter-spacing:.2px; }
+th .bi-en{ text-transform:uppercase; letter-spacing:.4px; }
+.bi-inline{ display:inline; }
+.bi-inline .bi-en{ display:block; }
+
+.app{ display:grid; grid-template-columns:230px 1fr; min-height:100vh; }
+
+.side{ background:var(--ink); color:#EDEFEC; padding:20px 14px; display:flex; flex-direction:column; gap:2px; }
+.brand{ display:flex; align-items:center; gap:10px; margin-bottom:20px; }
+.brand-mark{ width:30px; height:30px; background:var(--magenta); border-radius:6px; display:flex; align-items:center; justify-content:center; font-family:'Archivo Expanded'; font-weight:700; font-size:13px; color:#fff; flex-shrink:0; }
+.brand-text .t1{ font-family:'Archivo Expanded'; font-weight:700; font-size:15px; letter-spacing:.5px; }
+.brand-text .t2{ font-size:10px; color:#9BA39D; letter-spacing:.3px; }
+.nav-item{ padding:8px 10px; border-radius:8px; cursor:pointer; font-size:13px; color:#C7CCC7; display:flex; align-items:flex-start; gap:9px; }
+.nav-item .n{ font-family:'IBM Plex Mono'; font-size:10.5px; color:#6E766F; width:16px; padding-top:2px; }
+.nav-item .bi-en{ color:#8A928C; }
+.nav-item:hover{ background:#28312B; color:#fff; }
+.nav-item.active{ background:var(--magenta); color:#fff; }
+.nav-conn{ margin-top:14px; padding:8px 10px; border-radius:8px; cursor:pointer; font-size:12px; color:#C7CCC7; border:1px dashed #3A443D; }
+.nav-conn .bi-en{ color:#8A928C; }
+.nav-conn:hover{ background:#28312B; color:#fff; }
+#tok-overlay{ position:fixed; inset:0; background:rgba(26,33,29,.55); z-index:300; display:none; align-items:center; justify-content:center; padding:16px; }
+#tok-overlay.show{ display:flex; }
+#tok-box{ background:var(--panel); border-radius:var(--radius); max-width:460px; width:100%; padding:22px; box-shadow:0 10px 40px rgba(0,0,0,.25); }
+#tok-box h3{ margin:0 0 4px; font-size:17px; color:var(--ink); }
+#tok-box .en{ font-size:12px; color:var(--ink-soft); margin-bottom:14px; }
+#tok-box input{ width:100%; box-sizing:border-box; padding:10px; border:1px solid var(--hair); border-radius:8px; font-family:'IBM Plex Mono',monospace; font-size:12px; }
+#tok-box .tok-msg{ font-size:12px; margin-top:8px; min-height:16px; }
+#tok-box .tok-note{ font-size:11.5px; color:var(--ink-soft); line-height:1.6; margin-top:10px; }
+#tok-box .tok-actions{ display:flex; gap:8px; justify-content:flex-end; margin-top:14px; }
+.nav-item.active .n, .nav-item.active .bi-en{ color:#F3C4D6; }
+.side-foot{ margin-top:auto; font-size:10.5px; color:#7A827C; padding:10px; border-top:1px solid #2C352F; line-height:1.6; }
+
+.main{ padding:26px 34px 60px; max-width:1040px; }
+.topbar{ display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:22px; border-bottom:1px solid var(--hair); padding-bottom:16px; }
+.topbar h1{ font-family:'Archivo Expanded'; font-size:23px; font-weight:700; }
+.topbar .h1en{ font-size:12px; color:var(--ink-soft); font-weight:500; margin-top:2px; }
+.topbar .sub{ color:var(--ink-soft); font-size:12px; margin-top:4px; }
+.atf-chip{ font-family:'IBM Plex Mono'; font-size:11px; background:var(--panel); border:1px solid var(--hair); padding:6px 11px; border-radius:20px; display:flex; align-items:center; gap:7px; }
+.atf-chip .dot{ width:7px; height:7px; border-radius:50%; background:var(--green); }
+
+section{ display:none; }
+section.show{ display:block; }
+
+.stats{ display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:22px; }
+.stat{ background:var(--panel); border:1px solid var(--hair); border-radius:var(--radius); padding:14px 16px; }
+.stat .lbl{ font-size:10.5px; color:var(--ink-soft); }
+.stat .lbl .bi-en{ font-size:1em; }
+.stat .val{ font-family:'Archivo Expanded'; font-size:27px; font-weight:700; margin-top:6px; }
+.stat .val small{ font-family:'Inter'; font-size:11.5px; color:var(--ink-soft); font-weight:400; }
+
+.stamp{ display:inline-flex; align-items:center; gap:6px; font-family:'IBM Plex Mono'; font-size:10.5px; font-weight:500; padding:4px 10px 4px 8px; border-radius:20px; border:1.5px dashed; letter-spacing:.3px; }
+.stamp.ok{ color:var(--green-ink); border-color:var(--green); background:var(--green-bg); }
+.stamp.warn{ color:var(--amber-ink); border-color:var(--amber); background:var(--amber-bg); }
+.stamp.bad{ color:var(--red); border-color:var(--red); background:var(--red-bg); }
+.stamp .ring{ width:7px; height:7px; border-radius:50%; border:1.5px solid currentColor; flex-shrink:0; }
+
+.card{ background:var(--panel); border:1px solid var(--hair); border-radius:12px; padding:18px 20px; margin-bottom:16px; }
+.card h2{ font-family:'Archivo Expanded'; font-size:16px; font-weight:700; margin-bottom:3px; display:flex; align-items:baseline; justify-content:space-between; }
+.card .h2en{ font-size:11px; color:var(--ink-soft); font-weight:500; margin-bottom:12px; }
+.card h2 span.tag{ font-family:'Inter'; font-size:11px; color:var(--ink-soft); font-weight:500; }
+
+table{ width:100%; border-collapse:collapse; font-size:14px; }
+th{ text-align:left; padding:0 10px 9px 0; border-bottom:1px solid var(--hair); font-weight:600; font-size:12px; color:var(--ink-soft); }
+td{ padding:10px 10px 10px 0; border-bottom:1px solid #EFEFEA; vertical-align:middle; }
+tr:last-child td{ border-bottom:none; }
+
+.btn{ font-family:'Inter'; font-weight:500; font-size:12px; padding:8px 14px; border-radius:8px; border:1px solid var(--hair); background:var(--panel); cursor:pointer; color:var(--ink); }
+.btn:hover{ border-color:var(--ink); }
+.btn.primary{ background:var(--magenta); color:#fff; border-color:var(--magenta); }
+.btn.primary:hover{ background:var(--magenta-ink); }
+
+.formgrid{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:12px; }
+input,select{ font-family:'Inter'; font-size:14px; padding:9px 10px; border:1px solid var(--hair); border-radius:8px; width:100%; background:#FBFBF9; }
+label{ font-size:11.5px; color:var(--ink-soft); display:block; margin-bottom:4px; line-height:1.3; }
+label .bi-en{ font-size:1em; }
+
+.pill{ font-size:10.5px; padding:3px 9px; border-radius:12px; font-weight:500; white-space:nowrap; }
+.pill.g{ background:var(--green-bg); color:var(--green-ink); }
+.pill.a{ background:var(--amber-bg); color:var(--amber-ink); }
+.pill.r{ background:var(--red-bg); color:var(--red); }
+.pill.b{ background:var(--blue-bg); color:var(--blue); }
+.pill.n{ background:#EEEEEA; color:var(--ink-soft); }
+
+.grid2{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.small{ font-size:13px; color:var(--ink-soft); }
+.divider{ height:1px; background:var(--hair); margin:14px 0; }
+.contact-line{ display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid #F0F0EB; font-size:12px; }
+.contact-line:last-child{ border-bottom:none; }
+.doclist li{ list-style:none; padding:7px 0; border-bottom:1px solid #F0F0EB; display:flex; justify-content:space-between; align-items:center; font-size:12.5px; }
+
+.hdrblock{ display:grid; grid-template-columns:1fr 1fr; gap:0; border:1px solid var(--hair); border-radius:8px; overflow:hidden; margin-bottom:14px; font-size:12.5px; }
+.hdrblock > div{ padding:8px 12px; border-bottom:1px solid var(--hair); }
+.hdrblock > div:nth-child(odd){ border-right:1px solid var(--hair); }
+.hdrblock .k{ font-size:10px; color:var(--ink-soft); }
+.checks{ display:flex; gap:16px; margin-bottom:14px; flex-wrap:wrap; }
+.check{ display:flex; align-items:center; gap:6px; font-size:12.5px; }
+.check input{ width:auto; }
+
+.privacy-note{ margin-top:10px; font-size:11px; color:var(--ink-soft); background:#F5F5F0; border-left:3px solid var(--amber); padding:8px 12px; border-radius:0 6px 6px 0; }
+
+.legend{ display:flex; flex-direction:column; gap:8px; font-size:11.5px; }
+.legend-row{ display:flex; align-items:center; gap:8px; }
+
+/* ---- mobile hamburger + drawer ---- */
+.hamburger{ display:none; width:40px; height:40px; border-radius:8px; border:none; background:var(--magenta); align-items:center; justify-content:center; flex-direction:column; gap:4px; cursor:pointer; flex-shrink:0; }
+.hamburger span{ width:18px; height:2px; background:#fff; border-radius:2px; }
+.scrim{ display:none; position:fixed; inset:0; background:rgba(0,0,0,.4); z-index:40; }
+.scrim.show{ display:block; }
+
+@media (max-width: 860px){
+  .app{ grid-template-columns:1fr; }
+  .side{
+    position:fixed; top:0; right:0; bottom:0; left:auto; width:250px; z-index:50;
+    transform:translateX(100%); transition:transform .22s ease; box-shadow:-2px 0 16px rgba(0,0,0,.25);
+    overflow-y:auto;
+    padding-top:60px;
+  }
+  .side.open{ transform:translateX(0); }
+  .main{ padding:16px 16px 90px; max-width:100%; }
+  .hamburger{
+    display:flex; position:fixed; z-index:30; box-shadow:0 3px 12px rgba(162,18,76,.4);
+    top:56px;
+    right:16px;
+    width:44px; height:44px;
+  }
+  .main{ padding-top:116px; }
+  .topbar{ align-items:center; gap:10px; }
+  .topbar-left{ display:flex; align-items:center; gap:10px; min-width:0; }
+  .topbar-left .titles{ min-width:0; }
+  .topbar h1{ font-size:17px; }
+  .stats{ grid-template-columns:repeat(2,1fr); }
+  .grid2{ grid-template-columns:1fr; }
+  .formgrid{ grid-template-columns:repeat(2,1fr) !important; }
+  table{ font-size:11.5px; }
+  th, td{ padding:7px 6px 7px 0; }
+  .card{ padding:14px; }
+  .main{ overflow-x:hidden; }
+  .card > table, .card{ max-width:100%; }
+  section table{ display:block; overflow-x:auto; white-space:nowrap; }
+}
+@media (max-width: 480px){
+  .formgrid{ grid-template-columns:1fr !important; }
+  .stats{ grid-template-columns:1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="side">
+    <div class="brand">
+      <div class="brand-mark">TF</div>
+      <div class="brand-text"><div class="t1">ETERA</div><div class="t2">合规系统 · ATF 33359</div></div>
+    </div>
+    <div class="nav-item active" data-target="siteplan"><span class="n">01</span><span class="bi"><span class="bi-zh">现场平面图</span><span class="bi-en">Site plan</span></span></div>
+    <div class="nav-item" data-target="dailyops"><span class="n">02</span><span class="bi"><span class="bi-zh">日常作业日志</span><span class="bi-en">TF Daily Operations Log</span></span></div>
+    <div class="nav-item" data-target="goods"><span class="n">03</span><span class="bi"><span class="bi-zh">货物接收记录</span><span class="bi-en">Goods Receipt Record</span></span></div>
+    <div class="nav-item" data-target="access"><span class="n">04</span><span class="bi"><span class="bi-zh">出入登记</span><span class="bi-en">TF Access Log</span></span></div>
+    <div class="nav-item" data-target="certs"><span class="n">05</span><span class="bi"><span class="bi-zh">人员资质证书</span><span class="bi-en">Personnel Certifications</span></span></div>
+    <div class="nav-item" data-target="training"><span class="n">06</span><span class="bi"><span class="bi-zh">内部培训登记</span><span class="bi-en">Training register</span></span></div>
+    <div class="nav-item" data-target="pest"><span class="n">07</span><span class="bi"><span class="bi-zh">虫害/杂草/鼠患控制</span><span class="bi-en">Pest, Weed &amp; Vermin Control</span></span></div>
+    <div class="nav-item" data-target="incident"><span class="n">08</span><span class="bi"><span class="bi-zh">生物安全事件与废弃物</span><span class="bi-en">Biosecurity Incident / Waste</span></span></div>
+    <div class="nav-item" data-target="hygiene"><span class="n">09</span><span class="bi"><span class="bi-zh">卫生管理记录</span><span class="bi-en">TF Hygiene Management</span></span></div>
+    <div class="nav-item" data-target="providers"><span class="n">10</span><span class="bi"><span class="bi-zh">处理服务商</span><span class="bi-en">Treatment providers</span></span></div>
+    <div class="nav-item" data-target="contingency"><span class="n">11</span><span class="bi"><span class="bi-zh">应急预案</span><span class="bi-en">Contingency plans</span></span></div>
+    <div class="nav-conn" onclick="openTokenDialog()"><span class="bi"><span class="bi-zh">⚙ 数据连接设置</span><span class="bi-en">Data connection</span></span></div>
+    <div class="side-foot">Biosecurity Act 1993 · s.39/s.40<br>TFGEN Standard · Approved 10 Feb 2026</div>
+  </div>
+
+  <div class="scrim" id="scrim"></div>
+
+  <div class="main">
+    <button class="hamburger" id="hamburger" aria-label="打开菜单 Open menu"><span></span><span></span><span></span></button>
+
+    <!-- 02 TF DAILY OPERATIONS LOG -->
+    <section id="dailyops">
+      <div class="topbar"><div><h1>日常作业日志</h1><div class="h1en">TF Daily Operations Log</div><div class="sub">字段与公司现行Excel台账逐列对齐 / Column set matches the company's working Excel log exactly</div></div></div>
+      <div class="card">
+        <h2>新增日志条目</h2><div class="h2en">New log entry</div>
+        <div class="formgrid">
+          <div><label class="bi"><span class="bi-zh">日期</span><span class="bi-en">Date</span></label><input type="date" id="d-date"></div>
+          <div><label class="bi"><span class="bi-zh">TF Operator / AP</span><span class="bi-en">operator or AP name</span></label><input id="d-op" placeholder="Xueye Liu"></div>
+          <div><label class="bi"><span class="bi-zh">集装箱号</span><span class="bi-en">Container no.</span></label><input id="d-container" placeholder="TCLU4471820"></div>
+          <div><label class="bi"><span class="bi-zh">BACC编号</span><span class="bi-en">BACC no.</span></label><input id="d-bacc" placeholder="BACC12345"></div>
+        </div>
+        <div class="formgrid">
+          <div><label class="bi"><span class="bi-zh">作业类型</span><span class="bi-en">Activity</span></label><select id="d-activity"><option>Unload 卸货</option><option>Hold 持有</option><option>Inspect 查验</option></select></div>
+          <div><label class="bi"><span class="bi-zh">场地是否清洁</span><span class="bi-en">TF area clean (Y/N)</span></label><select id="d-clean"><option>Y</option><option>N</option></select></div>
+          <div style="grid-column:span 2;"><label class="bi"><span class="bi-zh">发现问题</span><span class="bi-en">Issues observed</span></label><input id="d-issue" placeholder="无 / 具体描述"></div>
+        </div>
+        <div class="formgrid">
+          <div style="grid-column:span 2;"><label class="bi"><span class="bi-zh">处理措施</span><span class="bi-en">Action taken</span></label><input id="d-action" placeholder="无需处理 / 具体措施"></div>
+          <div style="grid-column:span 2;"><label class="bi"><span class="bi-zh">签名</span><span class="bi-en">Signature</span></label><input id="d-sig" placeholder="现场签名"></div>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center;">
+          <button class="btn primary" id="d-savebtn" onclick="addDailyOps()">保存条目 Save entry</button>
+          <button class="btn" id="d-cancelbtn" style="display:none;" onclick="cancelDailyOpsEdit()">取消编辑 Cancel edit</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>作业日志台账</h2><div class="h2en">Operations ledger <span class="tag">共 <span id="d-count">0</span> 条 records</span></div>
+        <table id="d-table">
+          <tr><th>Date<br><span class="small">日期</span></th><th>TF Operator/AP</th><th>Container No.</th><th>BACC No.</th><th>Activity</th><th>Area Clean</th><th>Issues Observed</th><th>Action Taken</th><th>Signature</th><th>操作 Actions</th></tr>
+        </table>
+        <div class="small" style="padding:10px 0;">暂无记录 · No records yet — 使用上方表单添加第一条真实记录</div>
+      </div>
+    </section>
+
+    <!-- 03 GOODS RECEIPT RECORD -->
+    <section id="goods">
+      <div class="topbar"><div><h1>货物接收记录</h1><div class="h1en">Imported / Uncleared Goods Receipt Record</div><div class="sub">每票到货货物的BACC核验、ISPM15检查与污染判定 / Per-shipment BACC, ISPM15 and contamination check</div></div></div>
+      <div class="card">
+        <h2>新增接收记录</h2><div class="h2en">New receipt record</div>
+        <div class="formgrid">
+          <div><label class="bi"><span class="bi-zh">日期</span><span class="bi-en">Date</span></label><input type="date" id="g-date"></div>
+          <div><label class="bi"><span class="bi-zh">集装箱号</span><span class="bi-en">Container no.</span></label><input id="g-container" placeholder="TCLU4471820"></div>
+          <div><label class="bi"><span class="bi-zh">供应商/产地</span><span class="bi-en">Supplier / origin</span></label><input id="g-supplier" placeholder="例 Fujian, China"></div>
+          <div><label class="bi"><span class="bi-zh">AP姓名</span><span class="bi-en">AP name</span></label><select id="g-ap"><option>Xueye Liu</option><option>Fiona</option></select></div>
+        </div>
+        <div class="formgrid">
+          <div><label class="bi"><span class="bi-zh">BACC已核验</span><span class="bi-en">BACC verified (Y/N)</span></label><select id="g-bacc"><option>Y</option><option>N</option></select></div>
+          <div><label class="bi"><span class="bi-zh">ISPM15已检查</span><span class="bi-en">ISPM15 checked</span></label><select id="g-ispm"><option>Y</option><option>N</option><option>N/A</option></select></div>
+          <div><label class="bi"><span class="bi-zh">是否有污染</span><span class="bi-en">Contamination (Y/N)</span></label><select id="g-contam"><option>N</option><option>Y</option></select></div>
+          <div><label class="bi"><span class="bi-zh">是否留在TF持有区</span><span class="bi-en">Held in TF area</span></label><select id="g-held"><option>N</option><option>Y</option></select></div>
+        </div>
+        <div class="formgrid">
+          <div><label class="bi"><span class="bi-zh">破损情况</span><span class="bi-en">Damage</span></label><input id="g-damage" placeholder="无 None"></div>
+          <div style="grid-column:span 3;"><label class="bi"><span class="bi-zh">备注</span><span class="bi-en">Notes</span></label><input id="g-notes" placeholder="其他说明"></div>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center;">
+          <button class="btn primary" id="g-savebtn" onclick="addGoods()">保存记录 Save</button>
+          <button class="btn" id="g-cancelbtn" style="display:none;" onclick="cancelGoodsEdit()">取消编辑 Cancel edit</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>货物接收台账</h2><div class="h2en">Receipt ledger</div>
+        <table id="g-table">
+          <tr><th>Date</th><th>Container No.</th><th>Supplier/Origin</th><th>BACC</th><th>ISPM15</th><th>Damage</th><th>Contam.</th><th>Held</th><th>AP</th><th>Notes</th><th>操作 Actions</th></tr>
+        </table>
+        <div class="small" style="padding:10px 0;">暂无记录 · No records yet</div>
+      </div>
+    </section>
+
+    <!-- 03 PEOPLE / APPENDIX A -->
+    <!-- 05 CERTIFICATIONS -->
+    <section id="certs">
+      <div class="topbar"><div><h1>人员资质证书</h1><div class="h1en">Personnel Certifications</div><div class="sub">TFGEN 3.12 · TFO/AP外部资质每两年复训 / External TFO/AP certs renew every 2 years</div></div></div>
+
+      <div class="card">
+        <h2>TFO / AP 证书台账</h2><div class="h2en">TFO / AP certification register</div>
+        <table id="cert-table">
+          <tr><th>姓名 Name</th><th>角色 Role</th><th>证书编号 Cert no.</th><th>到期 Expiry</th><th>状态 Status</th></tr>
+          <tr data-expiry="2028-01-20"><td>Xueye Liu</td><td>TF Operator</td><td class="mono">SPS-AS210126-1-5</td><td>2028-01-20</td><td class="cert-status"></td></tr>
+          <tr data-expiry="2026-10-29"><td>Xueye Liu</td><td>Accredited Person</td><td class="mono">IVS145811</td><td>2026-10-29</td><td class="cert-status"></td></tr>
+          <tr data-expiry="2028-02-11"><td>Fiona (Dada Fan)</td><td>Accredited Person</td><td class="mono">AP No. 1005120</td><td>2028-02-11</td><td class="cert-status"></td></tr>
+        </table>
+        <div class="small" style="padding:8px 0 0;">Fiona · Certificate of Appointment as an Accredited Person（依据Biosecurity Act 1993第103(7)条）· Certificate No. 91976 · 签发日期 Date of issue 2026-02-26 · 授权范围 Scope: Sea Containers (SEACO), Air Containers from All Countries (MPI-AIRCON-ALL) · 签发人 Issued by Andrew Spelman, Central Regional Commissioner</div>
+      </div>
+    </section>
+
+    <!-- 06 TRAINING REGISTER -->
+    <section id="training">
+      <div class="topbar"><div><h1>内部培训登记</h1><div class="h1en">Biosecurity Awareness Training Register — Appendix A</div><div class="sub">TFGEN 3.12 · 内部意识培训每年复训，原件格式 p.24 / Internal awareness training, renews annually, matches original p.24 format</div></div></div>
+
+      <div class="card">
+        <h2>新增培训记录</h2><div class="h2en">New training record</div>
+        <div class="formgrid" style="grid-template-columns:1fr 2fr 2fr;">
+          <div><label class="bi"><span class="bi-zh">培训日期</span><span class="bi-en">Date of training</span></label><input type="date" id="t-date" value="2026-07-13"></div>
+          <div><label class="bi"><span class="bi-zh">培训内容/主题</span><span class="bi-en">Content, topics of training</span></label><input id="t-topic" placeholder="例：STOP-CONTAIN-REPORT 流程复训"></div>
+          <div><label class="bi"><span class="bi-zh">参加人姓名（逗号分隔）</span><span class="bi-en">Attendee names, comma separated</span></label><input id="t-names" placeholder="例：Carrie, Paul"></div>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center;">
+          <button class="btn primary" id="t-savebtn" onclick="addTraining()">记录出席 Record attendance</button>
+          <button class="btn" id="t-cancelbtn" style="display:none;" onclick="cancelTrainingEdit()">取消编辑 Cancel edit</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>培训台账</h2><div class="h2en">Training ledger</div>
+        <table id="t-table">
+          <tr><th>Date of Training<br><span class="small">培训日期</span></th><th>Content, Topics of Training<br><span class="small">培训内容</span></th><th>Attendee Name<br><span class="small">参加人姓名</span></th><th>Attendee Signature<br><span class="small">签名</span></th><th>操作 Actions</th></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- 06 PEST WEED VERMIN CONTROL -->
+    <section id="pest">
+      <div class="topbar"><div><h1>虫害 / 杂草 / 鼠患控制记录</h1><div class="h1en">Pest, Weed &amp; Vermin Control Record</div><div class="sub">常规预防性处理 — 与Carrie的Excel台账字段一致 / Routine preventive treatment, matches working Excel log</div></div></div>
+      <div class="card">
+        <h2>新增处理记录</h2><div class="h2en">New treatment record</div>
+        <div class="formgrid">
+          <div><label class="bi"><span class="bi-zh">日期</span><span class="bi-en">Date</span></label><input type="date" id="p-date"></div>
+          <div><label class="bi"><span class="bi-zh">区域</span><span class="bi-en">Area</span></label><input id="p-area" placeholder="例：拆箱区 / 围栏边界"></div>
+          <div><label class="bi"><span class="bi-zh">类型</span><span class="bi-en">Type</span></label><select id="p-type"><option>Weed 杂草</option><option>Rodent 鼠患</option><option>Insect 昆虫</option></select></div>
+          <div><label class="bi"><span class="bi-zh">采取的处理</span><span class="bi-en">Treatment applied</span></label><input id="p-treat" placeholder="例：喷洒杀虫剂"></div>
+        </div>
+        <div class="formgrid">
+          <div><label class="bi"><span class="bi-zh">服务商/方式</span><span class="bi-en">Provider / method</span></label><input id="p-provider" placeholder="例：In-house / SPS"></div>
+          <div><label class="bi"><span class="bi-zh">是否需跟进</span><span class="bi-en">Follow-up required (Y/N)</span></label><select id="p-followup"><option>N</option><option>Y</option></select></div>
+          <div><label class="bi"><span class="bi-zh">下次到期日</span><span class="bi-en">Next due date</span></label><input type="date" id="p-next"></div>
+          <div><label class="bi"><span class="bi-zh">记录人</span><span class="bi-en">Recorded by</span></label><input id="p-by" placeholder="姓名"></div>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center;">
+          <button class="btn primary" id="p-savebtn" onclick="addPest()">保存记录 Save</button>
+          <button class="btn" id="p-cancelbtn" style="display:none;" onclick="cancelPestEdit()">取消编辑 Cancel edit</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>处理台账</h2><div class="h2en">Treatment ledger</div>
+        <table id="p-table">
+          <tr><th>Date</th><th>Area</th><th>Type</th><th>Treatment Applied</th><th>Provider/Method</th><th>Follow-up</th><th>Next Due</th><th>By</th><th>操作 Actions</th></tr>
+        </table>
+        <div class="small" style="padding:10px 0;">暂无记录 · No records yet</div>
+      </div>
+    </section>
+
+    <!-- 07 BIOSECURITY INCIDENT & WASTE DISPOSAL -->
+    <section id="incident">
+      <div class="topbar"><div><h1>生物安全事件与废弃物处置记录</h1><div class="h1en">Biosecurity Incident &amp; Waste Disposal Record</div><div class="sub">异常/污染事件上报台账，含MPI通报时间与编号 / Exception reporting incl. MPI notification time &amp; reference</div></div></div>
+      <div class="card">
+        <h2>新增事件记录</h2><div class="h2en">New incident record</div>
+        <div class="formgrid">
+          <div><label class="bi"><span class="bi-zh">日期</span><span class="bi-en">Date</span></label><input type="date" id="i-date"></div>
+          <div><label class="bi"><span class="bi-zh">事件类型</span><span class="bi-en">Incident type</span></label><select id="i-type"><option>污染 Contamination</option><option>活虫/活体 Live pest</option><option>废弃物处置 Waste disposal</option><option>其他 Other</option></select></div>
+          <div style="grid-column:span 2;"><label class="bi"><span class="bi-zh">情况描述</span><span class="bi-en">Description</span></label><input id="i-desc" placeholder="例：木托盘发现虫蛀痕迹"></div>
+        </div>
+        <div class="formgrid">
+          <div style="grid-column:span 2;"><label class="bi"><span class="bi-zh">MPI通报（时间与编号）</span><span class="bi-en">MPI notified (time &amp; ref)</span></label><input id="i-mpi" placeholder="例：14:20，参考号 MPI-XXXX"></div>
+          <div style="grid-column:span 2;"><label class="bi"><span class="bi-zh">即时处理措施</span><span class="bi-en">Immediate action</span></label><input id="i-immediate" placeholder="例：隔离集装箱，封闭现场"></div>
+        </div>
+        <div class="formgrid">
+          <div style="grid-column:span 2;"><label class="bi"><span class="bi-zh">后续处理</span><span class="bi-en">Follow-up action</span></label><input id="i-followup" placeholder="例：按MPI指示熏蒸处理"></div>
+          <div><label class="bi"><span class="bi-zh">结案人</span><span class="bi-en">Closed out by</span></label><input id="i-closedby" placeholder="姓名"></div>
+          <div><label class="bi"><span class="bi-zh">结案日期</span><span class="bi-en">Date closed</span></label><input type="date" id="i-closeddate"></div>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center;">
+          <button class="btn primary" id="i-savebtn" onclick="addIncident()">保存记录 Save</button>
+          <button class="btn" id="i-cancelbtn" style="display:none;" onclick="cancelIncidentEdit()">取消编辑 Cancel edit</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>事件台账</h2><div class="h2en">Incident ledger</div>
+        <table id="i-table">
+          <tr><th>Date</th><th>Type</th><th>Description</th><th>MPI Notified</th><th>Immediate Action</th><th>Follow-up</th><th>Closed By</th><th>Date Closed</th><th>操作 Actions</th></tr>
+        </table>
+        <div class="small" style="padding:10px 0;">暂无记录 · No records yet</div>
+      </div>
+    </section>
+
+    <!-- 08 HYGIENE MANAGEMENT -->
+    <section id="hygiene">
+      <div class="topbar"><div><h1>卫生管理记录</h1><div class="h1en">TF Hygiene Management Record</div><div class="sub">TFGEN 3.7 · 到货前后区域清洁、消毒台记录 / Pre/post-arrival cleaning per TFGEN 3.7</div></div></div>
+      <div class="card">
+        <h2>新增清洁检查</h2><div class="h2en">New hygiene check</div>
+        <div class="formgrid">
+          <div><label class="bi"><span class="bi-zh">日期</span><span class="bi-en">Date</span></label><input type="date" id="h-date"></div>
+          <div><label class="bi"><span class="bi-zh">检查区域</span><span class="bi-en">Area checked</span></label><select id="h-area"><option>拆箱区1 Devan Area 1</option><option>拆箱区2 Devan Area 2</option><option>持有区 Holding Area</option><option>查验区 Inspection Area</option><option>堆场 Storage Yard</option></select></div>
+          <div><label class="bi"><span class="bi-zh">清洁已完成</span><span class="bi-en">Cleaning completed (Y/N)</span></label><select id="h-clean"><option>Y</option><option>N</option></select></div>
+          <div><label class="bi"><span class="bi-zh">杂物已清除</span><span class="bi-en">Debris removed</span></label><select id="h-debris"><option>Y</option><option>N</option><option>N/A</option></select></div>
+        </div>
+        <div class="formgrid">
+          <div><label class="bi"><span class="bi-zh">设备已清洁</span><span class="bi-en">Equipment cleaned</span></label><select id="h-equip"><option>Y</option><option>N</option></select></div>
+          <div style="grid-column:span 2;"><label class="bi"><span class="bi-zh">发现问题</span><span class="bi-en">Issues found</span></label><input id="h-issue" placeholder="无 None"></div>
+          <div><label class="bi"><span class="bi-zh">检查人</span><span class="bi-en">Checked by</span></label><input id="h-by" placeholder="姓名"></div>
+        </div>
+        <div class="formgrid">
+          <div style="grid-column:span 4;"><label class="bi"><span class="bi-zh">处理措施</span><span class="bi-en">Action taken</span></label><input id="h-action" placeholder="无需处理 / 具体措施"></div>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center;">
+          <button class="btn primary" id="h-savebtn" onclick="addHygiene()">保存记录 Save</button>
+          <button class="btn" id="h-cancelbtn" style="display:none;" onclick="cancelHygieneEdit()">取消编辑 Cancel edit</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>卫生检查台账</h2><div class="h2en">Hygiene ledger</div>
+        <table id="h-table">
+          <tr><th>Date</th><th>Area Checked</th><th>Cleaning</th><th>Debris Removed</th><th>Equipment Cleaned</th><th>Issues Found</th><th>Action Taken</th><th>Checked By</th><th>操作 Actions</th></tr>
+        </table>
+        <div class="small" style="padding:10px 0;">暂无记录 · No records yet</div>
+      </div>
+    </section>
+
+    <!-- 04 TF ACCESS LOG -->
+    <section id="access">
+      <div class="topbar"><div><h1>出入登记</h1><div class="h1en">TF Access Log</div><div class="sub">TFGEN 2.1/3.4 场地准入 / Site access control</div></div></div>
+
+      <!-- Visitor notice modal overlay -->
+      <div id="access-notice-overlay" style="display:none; position:fixed; inset:0; background:rgba(20,24,20,.55); z-index:100; align-items:center; justify-content:center; padding:16px;">
+        <div style="background:#fff; border-radius:12px; max-width:640px; width:100%; max-height:88vh; overflow-y:auto; padding:26px 28px; box-shadow:0 12px 40px rgba(0,0,0,.3);">
+          <h2 style="margin:0 0 2px;">访客须知</h2><div class="h2en" style="margin-bottom:14px;">Visitor Notice — please read before signing in</div>
+          <div style="border:1px solid #E6D9A8; background:#FBF6E9; border-radius:8px; padding:16px 18px; margin:10px 0;">
+            <div style="font-size:16px; line-height:1.6; color:var(--ink); margin-bottom:10px;">1. Only persons permitted by the TF Operator are allowed within the controlled areas of the TF while uncleared risk goods are present.</div>
+            <div style="font-size:11px; line-height:1.5; color:var(--muted); margin-bottom:14px;">在场内存在未清关风险货物期间，只有经TF操作员（TF Operator）许可的人员才能进入TF受控区域。</div>
+            <div style="font-size:16px; line-height:1.6; color:var(--ink); margin-bottom:10px;">2. Visitors must be accompanied by the TF Operator or staff member.</div>
+            <div style="font-size:11px; line-height:1.5; color:var(--muted); margin-bottom:14px;">访客必须由TF操作员或工作人员全程陪同。</div>
+            <div style="font-size:16px; line-height:1.6; color:var(--ink); margin-bottom:10px;">3. Prior to inspection, uncleared risk goods must remain secure and intact at the TF. Uncleared risk goods must also be held in such a manner that organisms such as live arthropods (insects, mites and spiders) cannot escape from the TF.</div>
+            <div style="font-size:11px; line-height:1.5; color:var(--muted); margin-bottom:0;">未清关风险货物在查验前必须保持安全、完整存放；同时存放方式须确保活体节肢动物（如昆虫、螨虫、蜘蛛等）等生物无法从TF内逃逸。</div>
+          </div>
+          <label class="check" style="margin:14px 0; display:block;"><input type="checkbox" id="access-ack-check" onchange="document.getElementById('access-ack-btn').disabled = !this.checked;"> <span class="bi"><span class="bi-zh">我已阅读并了解以上须知</span><span class="bi-en">I have read and understood the notice above</span></span></label>
+          <button class="btn primary" id="access-ack-btn" disabled onclick="ackAccessNotice()" style="width:100%;">确认并进入登记 Confirm &amp; proceed to sign-in</button>
+        </div>
+      </div>
+
+      <div class="card" id="access-form-card" style="display:none;">
+        <h2>新增出入记录</h2><div class="h2en">New sign-in entry</div>
+        <div class="formgrid">
+          <div><label class="bi"><span class="bi-zh">日期</span><span class="bi-en">Date</span></label><input type="date" id="v-date"></div>
+          <div><label class="bi"><span class="bi-zh">姓名</span><span class="bi-en">Name</span></label><input id="v-name" placeholder="例 John Smith"></div>
+          <div><label class="bi"><span class="bi-zh">所属公司</span><span class="bi-en">Company</span></label><input id="v-org" placeholder="例 XYZ Transport Ltd"></div>
+          <div><label class="bi"><span class="bi-zh">来访目的</span><span class="bi-en">Purpose</span></label><input id="v-purpose" placeholder="例：送货司机，40尺集装箱一柜 / MPI例行核查"></div>
+        </div>
+        <div class="formgrid">
+          <div><label class="bi"><span class="bi-zh">进入时间</span><span class="bi-en">Time in</span></label><input type="time" id="v-in"></div>
+          <div><label class="bi"><span class="bi-zh">离开时间</span><span class="bi-en">Time out</span></label><input type="time" id="v-out"></div>
+          <div><label class="bi"><span class="bi-zh">陪同人</span><span class="bi-en">Escorted by</span></label><input id="v-escort" placeholder="员工姓名"></div>
+          <div><label class="bi"><span class="bi-zh">备注</span><span class="bi-en">Remarks</span></label><input id="v-orderno" placeholder="记录员填写 · 例 派送单号AK8004431 / 其他标记"></div>
+        </div>
+        <label class="check" style="margin:4px 0 14px;"><input type="checkbox" id="v-confirm"> <span class="bi"><span class="bi-zh">确认</span><span class="bi-en">Confirm</span></span></label>
+        <div style="display:flex; gap:10px; align-items:center;">
+          <button class="btn primary" id="v-savebtn" onclick="addVisitor()">保存登记 Save</button>
+          <button class="btn" id="v-cancelbtn" style="display:none;" onclick="cancelVisitorEdit()">取消编辑 Cancel edit</button>
+        </div>
+        <div class="privacy-note">隐私提示 Privacy note：以上信息仅用于生物安全准入管控及现场安全人员清点目的，访问权限限于设施管理人员，请遵循《2020年隐私法》最小化收集原则。<br>Collected solely for biosecurity access control and H&amp;S headcount purposes under the Privacy Act 2020 — access restricted to facility management.</div>
+      </div>
+
+      <div class="card">
+        <h2>出入台账</h2><div class="h2en">Access ledger</div>
+        <table id="v-table">
+          <tr><th>Date</th><th>Name</th><th>Company</th><th>Purpose</th><th>Time In</th><th>Time Out</th><th>Escorted By</th><th>Remarks</th><th>Confirm</th><th>操作 Actions</th></tr>
+        </table>
+        <div class="small" style="padding:10px 0;">暂无记录 · No records yet</div>
+      </div>
+    </section>
+
+    <!-- 06 SITE PLAN -->
+    <section id="siteplan" class="show">
+      <div class="topbar"><div><h1>现场平面图</h1><div class="h1en">Site plan (per Operating Manual p.14)</div><div class="sub">全场为硬化地面（hardstand）· Whole storage yard is hardstand</div></div></div>
+      <div class="card">
+        <h2>Etera Group Limited — 8 Norman Spencer Drive</h2><div class="h2en">Facility layout</div>
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <img id="siteplanImg" style="display:none; width:100%; border:1px solid var(--hair); border-radius:8px; background:#FBFBF9;">
+          <svg id="siteplanSvg" viewBox="0 0 640 560" style="width:100%; height:680px; border:1px solid var(--hair); border-radius:8px; background:#FBFBF9;">
+            <!-- road label -->
+            <text x="14" y="300" font-size="11" fill="#5B6560" transform="rotate(-90 14,300)" text-anchor="middle">Norman Spencer Drive</text>
+
+            <!-- building outline (office/cafe/warehouse block) -->
+            <rect x="44" y="10" width="250" height="280" fill="none" stroke="#1A211D" stroke-width="2"/>
+            <!-- office -->
+            <rect x="150" y="10" width="144" height="70" fill="none" stroke="#B0B4AC" stroke-width="1"/>
+            <text x="222" y="48" font-size="11" text-anchor="middle" fill="#1A211D">Office</text>
+            <text x="222" y="62" font-size="9.5" text-anchor="middle" fill="#5B6560">办公室</text>
+            <!-- in-house cafeteria (stacked under office) -->
+            <rect x="150" y="80" width="70" height="55" fill="none" stroke="#B0B4AC" stroke-width="1"/>
+            <text x="185" y="103" font-size="9.5" text-anchor="middle" fill="#1A211D">in-house</text>
+            <text x="185" y="115" font-size="9.5" text-anchor="middle" fill="#1A211D">cafeteria</text>
+            <text x="185" y="127" font-size="8.5" text-anchor="middle" fill="#5B6560">内部食堂</text>
+            <!-- warehouse (wraps left + bottom) -->
+            <text x="230" y="185" font-size="11" text-anchor="middle" fill="#1A211D">Warehouse</text>
+            <text x="230" y="198" font-size="9.5" text-anchor="middle" fill="#5B6560">仓库</text>
+            <!-- holding area -->
+            <rect x="64" y="225" width="70" height="50" fill="#FBE7EE" stroke="#A2124C" stroke-width="1"/>
+            <text x="99" y="245" font-size="9.5" text-anchor="middle" fill="#5E0A2C">Holding</text>
+            <text x="99" y="257" font-size="9.5" text-anchor="middle" fill="#5E0A2C">Area 持有区</text>
+            <!-- biosecurity equipment marker (magenta diamond) in warehouse -->
+            <rect x="143" y="208" width="14" height="14" fill="#A2124C" transform="rotate(45 150,215)"/>
+            <!-- biosecurity record marker (blue triangle) in office -->
+            <polygon points="168,22 183,30 168,38" fill="#1E5FA8"/>
+
+            <!-- top-left entry door + TF sign -->
+            <rect x="36" y="110" width="10" height="40" fill="#1A211D"/>
+            <text x="8" y="133" font-size="9.5" fill="#5B6560">Entry</text>
+            <text x="8" y="145" font-size="9" fill="#5B6560">入口</text>
+            <ellipse cx="26" cy="72" rx="22" ry="15" fill="none" stroke="#5B6560" stroke-width="1" stroke-dasharray="3,2"/>
+            <text x="26" y="70" font-size="8.5" text-anchor="middle" fill="#5B6560">TF</text>
+            <text x="26" y="80" font-size="8.5" text-anchor="middle" fill="#5B6560">Sign</text>
+
+            <!-- storage yard (angled boundary per manual sketch) -->
+            <polygon points="300,10 620,10 620,390 585,425 460,425 460,470 380,470 345,505 300,505" fill="none" stroke="#1A211D" stroke-width="2"/>
+            <text x="470" y="345" font-size="11" text-anchor="middle" fill="#1A211D">Storage Yard</text>
+            <text x="470" y="358" font-size="9.5" text-anchor="middle" fill="#5B6560">堆场（全硬化地面）</text>
+
+            <!-- container hardstand / devanning area (red outline, per corrected diagram) -->
+            <rect x="452" y="268" width="112" height="56" fill="#FDF1F4" stroke="#D21F4B" stroke-width="2"/>
+            <text x="508" y="286" font-size="10" text-anchor="middle" fill="#8A1234">Container</text>
+            <text x="508" y="299" font-size="10" text-anchor="middle" fill="#8A1234">Hardstand /</text>
+            <text x="508" y="312" font-size="10" text-anchor="middle" fill="#8A1234">Devanning Area</text>
+
+            <!-- drain markers x3, spaced down the yard -->
+            <circle cx="432" cy="245" r="6" fill="none" stroke="#5B6560" stroke-width="1.3"/>
+            <line x1="427" y1="240" x2="437" y2="250" stroke="#5B6560" stroke-width="1.3"/>
+            <line x1="437" y1="240" x2="427" y2="250" stroke="#5B6560" stroke-width="1.3"/>
+
+            <circle cx="432" cy="345" r="6" fill="none" stroke="#5B6560" stroke-width="1.3"/>
+            <line x1="427" y1="340" x2="437" y2="350" stroke="#5B6560" stroke-width="1.3"/>
+            <line x1="437" y1="340" x2="427" y2="350" stroke="#5B6560" stroke-width="1.3"/>
+
+            <circle cx="443" cy="450" r="6" fill="none" stroke="#5B6560" stroke-width="1.3"/>
+            <line x1="438" y1="445" x2="448" y2="455" stroke="#5B6560" stroke-width="1.3"/>
+            <line x1="448" y1="445" x2="438" y2="455" stroke="#5B6560" stroke-width="1.3"/>
+
+            <!-- bottom entry + TF sign -->
+            <rect x="425" y="460" width="60" height="18" fill="#1A211D"/>
+            <text x="455" y="472" font-size="9.5" text-anchor="middle" fill="#fff">Entry</text>
+            <ellipse cx="345" cy="522" rx="26" ry="14" fill="none" stroke="#5B6560" stroke-width="1" stroke-dasharray="3,2"/>
+            <text x="345" y="520" font-size="8.5" text-anchor="middle" fill="#5B6560">TF Sign</text>
+            <text x="345" y="530" font-size="8" text-anchor="middle" fill="#5B6560">入口标识</text>
+          </svg>
+
+          <div class="legend" style="flex-direction:row; flex-wrap:wrap; gap:20px; padding:10px 4px; border-top:1px solid var(--hair);">
+            <div class="legend-row"><svg width="14" height="14"><rect x="1" y="1" width="10" height="10" fill="#A2124C" transform="rotate(45 6,6)"/></svg> 生物安全设备 Biosecurity equipment</div>
+            <div class="legend-row"><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="none" stroke="#5B6560" stroke-width="1.3"/><line x1="4" y1="4" x2="10" y2="10" stroke="#5B6560" stroke-width="1.3"/><line x1="10" y1="4" x2="4" y2="10" stroke="#5B6560" stroke-width="1.3"/></svg> 排水口 Drain</div>
+            <div class="legend-row"><svg width="14" height="14"><polygon points="2,2 12,7 2,12" fill="#1E5FA8"/></svg> 生物安全记录点 Biosecurity record</div>
+            <div class="legend-row"><svg width="20" height="10"><line x1="0" y1="3" x2="20" y2="3" stroke="#1A211D" stroke-width="1.5"/><line x1="0" y1="7" x2="20" y2="7" stroke="#1A211D" stroke-width="1.5"/></svg> 过境设施边界 TF boundary</div>
+            <div class="small" style="flex-basis:100%; line-height:1.6;">*Entry = 入口门 &nbsp; *TF Sign = 过境设施标识 &nbsp; *全场堆场均为硬化地面 whole yard is hardstand</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>更新平面图</h2><div class="h2en">Update site plan image</div>
+        <div class="small" style="margin-bottom:10px; line-height:1.6;">上传新的平面图图片（拍照/截图/PDF导出的图片均可），会直接替换上方显示的图，无需改代码。<br>Upload a photo, screenshot or exported image of the new layout — it replaces the diagram above directly, no code edit needed.</div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+          <input type="file" id="siteplanFile" accept="image/*" style="flex:1; min-width:200px;">
+          <button class="btn primary" onclick="uploadSitePlan()">上传替换 Upload &amp; replace</button>
+          <button class="btn" onclick="resetSitePlan()">恢复默认图 Restore default diagram</button>
+        </div>
+        <div id="siteplanMsg" class="small" style="margin-top:8px;"></div>
+      </div>
+    </section>
+
+    <!-- 07 PROVIDERS -->
+    <section id="providers">
+      <div class="topbar"><div><h1>处理服务商目录</h1><div class="h1en">Approved treatment providers</div></div></div>
+      <div class="grid2">
+        <div class="card">
+          <h2>New Zealand Global Biosecurity</h2>
+          <div class="contact-line"><span class="small">服务 Service</span><span>集装箱内/场外熏蒸、热处理</span></div>
+          <div class="contact-line"><span class="small">联系 Contact</span><span class="mono">021 386 279 / 022 190 5566</span></div>
+        </div>
+        <div class="card">
+          <h2>Container Co (NZL) Limited</h2>
+          <div class="contact-line"><span class="small">服务 Service</span><span>集装箱清洗、去污</span></div>
+          <div class="contact-line"><span class="small">联系 Contact</span><span class="mono">09 263 4800</span></div>
+        </div>
+        <div class="card">
+          <h2>Hi Tech Security Disposals</h2>
+          <div class="contact-line"><span class="small">服务 Service</span><span>生物安全废弃物年度清运</span></div>
+          <div class="contact-line"><span class="small">联系 Contact</span><span class="mono">09 263 8782</span></div>
+        </div>
+        <div class="card">
+          <h2>SPS Biosecurity Limited</h2>
+          <div class="contact-line"><span class="small">服务 Service</span><span>TFO / AP 外部培训认证机构</span></div>
+          <div class="contact-line"><span class="small">备注 Note</span><span class="small">MPI Approved Training Provider</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 08 CONTINGENCY -->
+    <section id="contingency">
+      <div class="topbar"><div><h1>应急预案速查</h1><div class="h1en">Contingency plans (TFGEN 3.11)</div></div></div>
+      <div class="card" style="border-color:var(--red); background:var(--red-bg);">
+        <h2 style="color:var(--red)">发现活体动物/昆虫/污染 — 立即执行</h2><div class="h2en" style="color:var(--red)">Live pest or contamination found — act now</div>
+        <table>
+          <tr><td style="width:26px">1</td><td>停止作业，就地封闭集装箱 Stop work, close container</td></tr>
+          <tr><td>2</td><td>隔离并固定现场，拍照留证 Isolate scene, photograph</td></tr>
+          <tr><td>3</td><td>立即致电 <span class="mono">0800 80 99 66</span> Call the Pest &amp; Disease Hotline</td></tr>
+          <tr><td>4</td><td>按MPI/BACC指示行动，未获授权不得放行货物 Act on MPI direction only</td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <h2>MPI 关键联系方式</h2><div class="h2en">Key MPI contacts</div>
+        <table>
+          <tr><td>病虫害热线 Pest &amp; Disease Hotline</td><td class="mono" style="text-align:right">0800 80 99 66</td></tr>
+          <tr><td>货物查验预约 Cargo inspection booking</td><td class="mono" style="text-align:right">09 909 3030 (Opt.2)</td></tr>
+          <tr><td>设施业务咨询 Facility enquiries</td><td class="mono" style="text-align:right">0800 222 018 (Opt.5)</td></tr>
+          <tr><td>货物咨询邮箱 Cargo enquiries</td><td class="mono" style="text-align:right">MPIAUCKLAND.CARGO@MPI.GOVT.NZ</td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <h2>其他应急场景</h2><div class="h2en">Other contingency scenarios</div>
+        <table>
+          <tr><th>风险 Risk</th><th>预案要点 Response</th></tr>
+          <tr><td>关键人员缺席 Loss of TFO/AP</td><td>提名DTFO并报MPI批准；缺席超1个月须通知 Nominate DTFO, notify MPI if absence &gt;1 month</td></tr>
+          <tr><td>安保/围栏失效 Security breach</td><td>临时加固+人工看守，恢复前限制未清关货物进出 Temporary guard, restrict access until restored</td></tr>
+          <tr><td>未预期未清关货物 Unexpected uncleared goods</td><td>置于持有区，喷洒杀虫剂，联系MPI等待指示 Hold, spray if needed, contact MPI</td></tr>
+          <tr><td>现场人员紧急疏散 Emergency evacuation</td><td>依据"04 出入登记"清点在场访客+员工人数 Use visitor log for headcount</td></tr>
+        </table>
+      </div>
+    </section>
+
+
+  </div>
+</div>
+
+<script>
+// ---------- data storage: company private GitHub repository ----------
+const GH_OWNER = 'eteragroupnz-2026';
+const GH_REPO = 'etera-tf-data';
+const GH_BRANCH = 'main';
+const GH_TOKEN_KEY = 'etera_tf_gh_token';
+const GH_API = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/`;
+
+function ghToken(){ try{ return localStorage.getItem(GH_TOKEN_KEY) || ''; }catch(e){ return window.__ghTokenMem || ''; } }
+function ghSetToken(t){ window.__ghTokenMem = t; try{ localStorage.setItem(GH_TOKEN_KEY, t); }catch(e){} }
+
+function b64EncodeBytes(bytes){
+  let bin = '';
+  for(let i=0; i<bytes.length; i+=0x8000){ bin += String.fromCharCode.apply(null, bytes.subarray(i, i+0x8000)); }
+  return btoa(bin);
+}
+function b64EncodeUtf8(str){ return b64EncodeBytes(new TextEncoder().encode(str)); }
+function b64DecodeUtf8(b64){
+  const bin = atob((b64||'').replace(/\s/g,''));
+  const bytes = new Uint8Array(bin.length);
+  for(let i=0; i<bin.length; i++){ bytes[i] = bin.charCodeAt(i); }
+  return new TextDecoder().decode(bytes);
+}
+const sleep = ms => new Promise(r=>setTimeout(r, ms));
+
+async function ghFetch(path, { method='GET', accept='application/vnd.github+json', body=null } = {}){
+  const token = ghToken();
+  if(!token){ openTokenDialog(); throw new Error('未设置数据连接令牌 Access token not set'); }
+  const url = GH_API + path.split('/').map(encodeURIComponent).join('/') + (method==='GET' ? `?ref=${GH_BRANCH}&_=${Date.now()}` : '');
+  const headers = { 'Authorization': 'Bearer ' + token, 'Accept': accept, 'X-GitHub-Api-Version': '2022-11-28' };
+  if(body) headers['Content-Type'] = 'application/json';
+  const res = await fetch(url, { method, headers, cache:'no-store', body: body ? JSON.stringify(body) : undefined });
+  if(res.status === 401){ openTokenDialog('令牌无效或已过期，请重新输入 Token invalid or expired'); throw new Error('令牌无效 Unauthorized (401)'); }
+  if(res.status === 403 && res.headers.get('x-ratelimit-remaining') === '0'){ throw new Error('GitHub 请求次数已达上限，请稍后再试 Rate limit reached'); }
+  return res;
+}
+async function ghError(res){
+  let m = res.status + ' ' + res.statusText;
+  try{ const j = await res.json(); if(j && j.message) m += ' — ' + j.message; }catch(e){}
+  if(res.status === 404) m += '（请确认令牌有权限访问 ' + GH_OWNER + '/' + GH_REPO + '）';
+  return new Error(m);
+}
+
+// remember our own last write so a briefly stale read never shows old data
+const ghLastWrite = {};
+
+async function readTable(table){
+  const path = `data/${table}.json`;
+  const res = await ghFetch(path);
+  if(res.status === 404){
+    const j = await res.json().catch(()=>({}));
+    if(j && j.message === 'Not Found' && await ghRepoExists()) return { rows: [], sha: null };
+    throw new Error('找不到数据仓库 Repository not found: ' + GH_OWNER + '/' + GH_REPO + '（请确认仓库已建立、令牌有权限）');
+  }
+  if(!res.ok) throw await ghError(res);
+  const meta = await res.json();
+  let text;
+  if(meta.content && meta.encoding === 'base64'){
+    text = b64DecodeUtf8(meta.content);
+  }else{
+    const raw = await ghFetch(path, { accept:'application/vnd.github.raw' });
+    if(!raw.ok) throw await ghError(raw);
+    text = await raw.text();
+  }
+  let rows = [];
+  try{ rows = JSON.parse(text || '[]'); }catch(e){ throw new Error('数据文件格式错误 Corrupt data file: ' + path); }
+  const lw = ghLastWrite[table];
+  if(lw && lw.prevSha === meta.sha && Date.now() - lw.time < 60000){
+    return { rows: JSON.parse(JSON.stringify(lw.rows)), sha: lw.sha };
+  }
+  return { rows: Array.isArray(rows) ? rows : [], sha: meta.sha };
+}
+
+let ghRepoChecked = null;
+async function ghRepoExists(){
+  if(ghRepoChecked !== null) return ghRepoChecked;
+  const res = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}`, {
+    headers: { 'Authorization': 'Bearer ' + ghToken(), 'Accept': 'application/vnd.github+json' }, cache:'no-store'
+  });
+  ghRepoChecked = res.ok;
+  return ghRepoChecked;
+}
+
+async function mutateTable(table, fn, message){
+  const path = `data/${table}.json`;
+  let lastErr;
+  for(let attempt=0; attempt<5; attempt++){
+    const { rows, sha } = await readTable(table);
+    const result = fn(rows);
+    const body = {
+      message: message || `update ${table}`,
+      content: b64EncodeUtf8(JSON.stringify(result.rows, null, 1)),
+      branch: GH_BRANCH
+    };
+    if(sha) body.sha = sha;
+    const res = await ghFetch(path, { method:'PUT', body });
+    if(res.ok){
+      const j = await res.json();
+      ghLastWrite[table] = { rows: result.rows, sha: j.content.sha, prevSha: sha, time: Date.now() };
+      return result.value;
+    }
+    if(res.status === 409 || res.status === 422){
+      lastErr = await ghError(res);
+      await sleep(800 * (attempt + 1));
+      continue;
+    }
+    throw await ghError(res);
+  }
+  throw new Error('保存冲突，请稍后重试 Save conflict, please retry: ' + (lastErr ? lastErr.message : ''));
+}
+
+function sortRows(rows, orderBy){
+  if(!orderBy) return rows;
+  const [col, asc] = orderBy;
+  return rows.slice().sort((a,b)=>{
+    const va = a[col], vb = b[col];
+    if(va == null && vb == null) return (b.id||0) - (a.id||0);
+    if(va == null) return 1;
+    if(vb == null) return -1;
+    const c = String(va).localeCompare(String(vb));
+    if(c !== 0) return asc ? c : -c;
+    return (b.id||0) - (a.id||0);
+  });
+}
+
+// Query builder with the same calls the pages use: from().select().order() / .eq().single() / insert / update().eq() / delete().eq()
+class GhQuery{
+  constructor(table){ this.table = table; this.op = 'select'; this.filters = []; this.orderBy = null; this.isSingle = false; this.payload = null; }
+  select(){ return this; }
+  insert(rows){ this.op = 'insert'; this.payload = Array.isArray(rows) ? rows : [rows]; return this; }
+  update(rec){ this.op = 'update'; this.payload = rec; return this; }
+  delete(){ this.op = 'delete'; return this; }
+  eq(col, val){ this.filters.push([col, val]); return this; }
+  order(col, opts){ this.orderBy = [col, !(opts && opts.ascending === false)]; return this; }
+  single(){ this.isSingle = true; return this; }
+  match(r){ return this.filters.every(([c,v]) => String(r[c]) === String(v)); }
+  then(resolve, reject){ return this.run().then(resolve, reject); }
+  async run(){
+    try{
+      const t = this.table;
+      if(this.op === 'select'){
+        const { rows } = await readTable(t);
+        const out = sortRows(rows.filter(r=>this.match(r)), this.orderBy);
+        if(this.isSingle){
+          if(!out.length) return { data:null, error:{ message:'记录不存在 Record not found' } };
+          return { data: out[0], error: null };
+        }
+        return { data: out, error: null };
+      }
+      if(this.op === 'insert'){
+        const payload = this.payload;
+        const inserted = await mutateTable(t, rows=>{
+          let maxId = rows.reduce((m,r)=>Math.max(m, Number(r.id)||0), 0);
+          const added = payload.map(p=>({ ...p, id: ++maxId, created_at: new Date().toISOString() }));
+          return { rows: rows.concat(added), value: added };
+        }, `${t}: 新增 add`);
+        return { data: inserted, error: null };
+      }
+      if(this.op === 'update'){
+        const payload = this.payload;
+        const changed = await mutateTable(t, rows=>{
+          const hit = [];
+          const next = rows.map(r=>{ if(this.match(r)){ const n = { ...r, ...payload, id: r.id, updated_at: new Date().toISOString() }; hit.push(n); return n; } return r; });
+          return { rows: next, value: hit };
+        }, `${t}: 修改 edit`);
+        if(!changed.length) return { data:null, error:{ message:'记录不存在 Record not found' } };
+        return { data: changed, error: null };
+      }
+      if(this.op === 'delete'){
+        await mutateTable(t, rows=>({ rows: rows.filter(r=>!this.match(r)), value: null }), `${t}: 删除 delete`);
+        return { data: null, error: null };
+      }
+      return { data:null, error:{ message:'不支持的操作 Unsupported operation' } };
+    }catch(e){
+      return { data:null, error:{ message: e.message || String(e) } };
+    }
+  }
+}
+const sb = { from: table => new GhQuery(table) };
+
+// ---------- token dialog ----------
+function openTokenDialog(msg){
+  const ov = document.getElementById('tok-overlay');
+  if(!ov){ document.addEventListener('DOMContentLoaded', ()=>openTokenDialog(msg), { once:true }); return; }
+  document.getElementById('tok-input').value = ghToken();
+  const m = document.getElementById('tok-msg');
+  m.textContent = msg || '';
+  m.style.color = msg ? 'var(--red)' : 'var(--ink-soft)';
+  ov.classList.add('show');
+  setTimeout(()=>document.getElementById('tok-input').focus(), 50);
+}
+function closeTokenDialog(){ document.getElementById('tok-overlay').classList.remove('show'); }
+async function saveTokenFromDialog(){
+  const t = document.getElementById('tok-input').value.trim();
+  const m = document.getElementById('tok-msg');
+  if(!t){ m.textContent = '请输入令牌 Please paste the token'; m.style.color = 'var(--red)'; return; }
+  m.textContent = '正在验证… Checking…'; m.style.color = 'var(--ink-soft)';
+  try{
+    const res = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}`, {
+      headers: { 'Authorization': 'Bearer ' + t, 'Accept': 'application/vnd.github+json' }, cache:'no-store'
+    });
+    if(res.status === 401){ m.textContent = '令牌无效 Invalid token'; m.style.color = 'var(--red)'; return; }
+    if(!res.ok){ m.textContent = '无法访问仓库 ' + GH_OWNER + '/' + GH_REPO + '，请检查令牌权限 Cannot access repository'; m.style.color = 'var(--red)'; return; }
+    const repo = await res.json();
+    if(repo.permissions && !repo.permissions.push){ m.textContent = '令牌只有读取权限，需要 Contents: Read and write'; m.style.color = 'var(--red)'; return; }
+  }catch(e){
+    m.textContent = '网络错误 Network error: ' + e.message; m.style.color = 'var(--red)'; return;
+  }
+  ghSetToken(t);
+  ghRepoChecked = null;
+  closeTokenDialog();
+  const banner = document.getElementById('err-banner');
+  if(banner) banner.remove();
+  reloadAll();
+}
+
+function showErr(msg){
+  let banner = document.getElementById('err-banner');
+  if(!banner){
+    banner = document.createElement('div');
+    banner.id = 'err-banner';
+    banner.style.cssText = 'position:fixed;top:0;left:0;right:0;background:#B23A2E;color:#fff;padding:10px 16px;font-size:12px;z-index:200;max-height:160px;overflow:auto;';
+    document.body.prepend(banner);
+  }
+  if([...banner.children].some(c=>c.textContent===msg)) return;
+  const line = document.createElement('div');
+  line.style.cssText = 'padding:2px 0;border-bottom:1px solid rgba(255,255,255,.2);';
+  line.textContent = msg;
+  banner.appendChild(line);
+}
+
+const sideEl = document.querySelector('.side');
+const scrimEl = document.getElementById('scrim');
+const hamburgerEl = document.getElementById('hamburger');
+function openMenu(){ sideEl.classList.add('open'); scrimEl.classList.add('show'); }
+function closeMenu(){ sideEl.classList.remove('open'); scrimEl.classList.remove('show'); }
+hamburgerEl.addEventListener('click', openMenu);
+scrimEl.addEventListener('click', closeMenu);
+
+let accessAcked = false;
+function ackAccessNotice(){
+  accessAcked = true;
+  document.getElementById('access-notice-overlay').style.display = 'none';
+  document.getElementById('access-form-card').style.display = 'block';
+}
+
+const items = document.querySelectorAll('.nav-item');
+items.forEach(it=>{
+  it.addEventListener('click', ()=>{
+    items.forEach(x=>x.classList.remove('active'));
+    it.classList.add('active');
+    document.querySelectorAll('section').forEach(s=>s.classList.remove('show'));
+    document.getElementById(it.dataset.target).classList.add('show');
+    if(it.dataset.target === 'access'){
+      if(accessAcked){
+        document.getElementById('access-notice-overlay').style.display = 'none';
+        document.getElementById('access-form-card').style.display = 'block';
+      }else{
+        document.getElementById('access-notice-overlay').style.display = 'flex';
+        document.getElementById('access-form-card').style.display = 'none';
+        document.getElementById('access-ack-check').checked = false;
+        document.getElementById('access-ack-btn').disabled = true;
+      }
+    }
+    closeMenu();
+    window.scrollTo(0,0);
+  });
+});
+
+function emptyRow(tableId, msg){
+  const tbl = document.getElementById(tableId);
+  while(tbl.rows.length > 1){ tbl.deleteRow(1); }
+  return tbl;
+}
+
+// ---------- DAILY OPS ----------
+let dEditId = null;
+async function loadDailyOps(){
+  const tbl = emptyRow('d-table');
+  const { data, error } = await sb.from('daily_ops').select('*').order('log_date', {ascending:false});
+  if(error){ const msg = (error && (error.message||error.details)) || String(error); showErr('加载失败 Load error: '+msg); console.error(msg); return; }
+  document.getElementById('d-count').textContent = data.length;
+  data.forEach(r=>{
+    const row = tbl.insertRow(-1);
+    row.innerHTML = `<td>${r.log_date||'—'}</td><td>${r.operator||'—'}</td><td class="mono">${r.container_no||'—'}</td><td class="mono">${r.bacc_no||'—'}</td><td><span class="pill n">${r.activity||'—'}</span></td><td>${r.area_clean||'—'}</td><td>${r.issues||'—'}</td><td>${r.action_taken||'—'}</td><td class="small">${r.signature||'—'}</td><td class="small" style="white-space:nowrap;"><button class="btn" style="padding:4px 8px;font-size:11px;" onclick="editDailyOps(${r.id})">编辑</button> <button class="btn" style="padding:4px 8px;font-size:11px;color:#B23A2E;" onclick="deleteDailyOps(${r.id})">删除</button></td>`;
+  });
+}
+async function editDailyOps(id){
+  const { data, error } = await sb.from('daily_ops').select('*').eq('id', id).single();
+  if(error){ alert('读取失败 Load failed: '+error.message); return; }
+  document.getElementById('d-date').value = data.log_date || '';
+  document.getElementById('d-op').value = data.operator || '';
+  document.getElementById('d-container').value = data.container_no || '';
+  document.getElementById('d-bacc').value = data.bacc_no || '';
+  if(data.activity) document.querySelectorAll('#d-activity option').forEach(o=>{ if(o.value.split(' ')[0]===data.activity) document.getElementById('d-activity').value = o.value; });
+  document.getElementById('d-clean').value = data.area_clean || document.getElementById('d-clean').value;
+  document.getElementById('d-issue').value = data.issues || '';
+  document.getElementById('d-action').value = data.action_taken || '';
+  document.getElementById('d-sig').value = data.signature || '';
+  dEditId = id;
+  document.getElementById('d-savebtn').textContent = '保存修改 Save changes';
+  document.getElementById('d-cancelbtn').style.display = 'inline-block';
+  document.getElementById('d-date').scrollIntoView({behavior:'smooth', block:'center'});
+}
+function cancelDailyOpsEdit(){
+  dEditId = null;
+  ['d-op','d-container','d-bacc','d-issue','d-action','d-sig'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('d-savebtn').textContent = '保存条目 Save entry';
+  document.getElementById('d-cancelbtn').style.display = 'none';
+}
+async function deleteDailyOps(id){
+  if(!confirm('确定删除这条记录吗？此操作无法撤销。\nDelete this record? This cannot be undone.')) return;
+  const { error } = await sb.from('daily_ops').delete().eq('id', id);
+  if(error){ alert('删除失败 Delete failed: '+error.message); return; }
+  loadDailyOps();
+}
+async function addDailyOps(){
+  const record = {
+    log_date: document.getElementById('d-date').value || null,
+    operator: document.getElementById('d-op').value.trim() || null,
+    container_no: document.getElementById('d-container').value.trim().toUpperCase() || null,
+    bacc_no: document.getElementById('d-bacc').value.trim() || null,
+    activity: document.getElementById('d-activity').value.split(' ')[0],
+    area_clean: document.getElementById('d-clean').value,
+    issues: document.getElementById('d-issue').value.trim() || '无 None',
+    action_taken: document.getElementById('d-action').value.trim() || null,
+    signature: document.getElementById('d-sig').value.trim() || null
+  };
+  if(!record.operator){ return; }
+  const { error } = dEditId
+    ? await sb.from('daily_ops').update(record).eq('id', dEditId)
+    : await sb.from('daily_ops').insert([record]);
+  if(error){ alert('保存失败 Save failed: '+error.message); return; }
+  cancelDailyOpsEdit();
+  loadDailyOps();
+}
+
+// ---------- GOODS RECEIPT ----------
+let gEditId = null;
+async function loadGoods(){
+  const tbl = emptyRow('g-table');
+  const { data, error } = await sb.from('goods_receipt').select('*').order('receipt_date', {ascending:false});
+  if(error){ const msg = (error && (error.message||error.details)) || String(error); showErr('加载失败 Load error: '+msg); console.error(msg); return; }
+  data.forEach(r=>{
+    const row = tbl.insertRow(-1);
+    const baccPill = r.bacc_verified==='Y' ? '<span class="pill g">Y</span>' : '<span class="pill r">N</span>';
+    const contamPill = r.contamination==='Y' ? '<span class="pill a">Y</span>' : '<span class="pill g">N</span>';
+    row.innerHTML = `<td>${r.receipt_date||'—'}</td><td class="mono">${r.container_no||'—'}</td><td>${r.supplier_origin||'—'}</td><td>${baccPill}</td><td>${r.ispm15_checked||'—'}</td><td>${r.damage||'—'}</td><td>${contamPill}</td><td>${r.held_in_tf||'—'}</td><td>${r.ap_name||'—'}</td><td class="small">${r.notes||'—'}</td><td class="small" style="white-space:nowrap;"><button class="btn" style="padding:4px 8px;font-size:11px;" onclick="editGoods(${r.id})">编辑</button> <button class="btn" style="padding:4px 8px;font-size:11px;color:#B23A2E;" onclick="deleteGoods(${r.id})">删除</button></td>`;
+  });
+}
+async function editGoods(id){
+  const { data, error } = await sb.from('goods_receipt').select('*').eq('id', id).single();
+  if(error){ alert('读取失败 Load failed: '+error.message); return; }
+  document.getElementById('g-date').value = data.receipt_date || '';
+  document.getElementById('g-container').value = data.container_no || '';
+  document.getElementById('g-supplier').value = data.supplier_origin || '';
+  document.getElementById('g-ap').value = data.ap_name || document.getElementById('g-ap').value;
+  document.getElementById('g-bacc').value = data.bacc_verified || document.getElementById('g-bacc').value;
+  document.getElementById('g-ispm').value = data.ispm15_checked || document.getElementById('g-ispm').value;
+  document.getElementById('g-contam').value = data.contamination || document.getElementById('g-contam').value;
+  document.getElementById('g-held').value = data.held_in_tf || document.getElementById('g-held').value;
+  document.getElementById('g-damage').value = data.damage || '';
+  document.getElementById('g-notes').value = data.notes || '';
+  gEditId = id;
+  document.getElementById('g-savebtn').textContent = '保存修改 Save changes';
+  document.getElementById('g-cancelbtn').style.display = 'inline-block';
+  document.getElementById('g-date').scrollIntoView({behavior:'smooth', block:'center'});
+}
+function cancelGoodsEdit(){
+  gEditId = null;
+  ['g-container','g-supplier','g-damage','g-notes'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('g-savebtn').textContent = '保存记录 Save';
+  document.getElementById('g-cancelbtn').style.display = 'none';
+}
+async function deleteGoods(id){
+  if(!confirm('确定删除这条记录吗？此操作无法撤销。\nDelete this record? This cannot be undone.')) return;
+  const { error } = await sb.from('goods_receipt').delete().eq('id', id);
+  if(error){ alert('删除失败 Delete failed: '+error.message); return; }
+  loadGoods();
+}
+async function addGoods(){
+  const record = {
+    receipt_date: document.getElementById('g-date').value || null,
+    container_no: document.getElementById('g-container').value.trim().toUpperCase() || null,
+    supplier_origin: document.getElementById('g-supplier').value.trim() || null,
+    ap_name: document.getElementById('g-ap').value,
+    bacc_verified: document.getElementById('g-bacc').value,
+    ispm15_checked: document.getElementById('g-ispm').value,
+    contamination: document.getElementById('g-contam').value,
+    held_in_tf: document.getElementById('g-held').value,
+    damage: document.getElementById('g-damage').value.trim() || '无',
+    notes: document.getElementById('g-notes').value.trim() || null
+  };
+  if(!record.container_no){ return; }
+  const { error } = gEditId
+    ? await sb.from('goods_receipt').update(record).eq('id', gEditId)
+    : await sb.from('goods_receipt').insert([record]);
+  if(error){ alert('保存失败 Save failed: '+error.message); return; }
+  cancelGoodsEdit();
+  loadGoods();
+}
+
+// ---------- PEST / WEED / VERMIN ----------
+let pEditId = null;
+async function loadPest(){
+  const tbl = emptyRow('p-table');
+  const { data, error } = await sb.from('pest_control').select('*').order('log_date', {ascending:false});
+  if(error){ const msg = (error && (error.message||error.details)) || String(error); showErr('加载失败 Load error: '+msg); console.error(msg); return; }
+  data.forEach(r=>{
+    const row = tbl.insertRow(-1);
+    row.innerHTML = `<td>${r.log_date||'—'}</td><td>${r.area||'—'}</td><td><span class="pill n">${r.pest_type||'—'}</span></td><td>${r.treatment||'—'}</td><td>${r.provider_method||'—'}</td><td>${r.followup_required||'—'}</td><td>${r.next_due||'—'}</td><td>${r.recorded_by||'—'}</td><td class="small" style="white-space:nowrap;"><button class="btn" style="padding:4px 8px;font-size:11px;" onclick="editPest(${r.id})">编辑</button> <button class="btn" style="padding:4px 8px;font-size:11px;color:#B23A2E;" onclick="deletePest(${r.id})">删除</button></td>`;
+  });
+}
+async function editPest(id){
+  const { data, error } = await sb.from('pest_control').select('*').eq('id', id).single();
+  if(error){ alert('读取失败 Load failed: '+error.message); return; }
+  document.getElementById('p-date').value = data.log_date || '';
+  document.getElementById('p-area').value = data.area || '';
+  if(data.pest_type) document.querySelectorAll('#p-type option').forEach(o=>{ if(o.value.split(' ')[0]===data.pest_type) document.getElementById('p-type').value = o.value; });
+  document.getElementById('p-treat').value = data.treatment || '';
+  document.getElementById('p-provider').value = data.provider_method || '';
+  document.getElementById('p-followup').value = data.followup_required || document.getElementById('p-followup').value;
+  document.getElementById('p-next').value = data.next_due || '';
+  document.getElementById('p-by').value = data.recorded_by || '';
+  pEditId = id;
+  document.getElementById('p-savebtn').textContent = '保存修改 Save changes';
+  document.getElementById('p-cancelbtn').style.display = 'inline-block';
+  document.getElementById('p-date').scrollIntoView({behavior:'smooth', block:'center'});
+}
+function cancelPestEdit(){
+  pEditId = null;
+  ['p-area','p-treat','p-provider','p-next','p-by'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('p-savebtn').textContent = '保存记录 Save';
+  document.getElementById('p-cancelbtn').style.display = 'none';
+}
+async function deletePest(id){
+  if(!confirm('确定删除这条记录吗？此操作无法撤销。\nDelete this record? This cannot be undone.')) return;
+  const { error } = await sb.from('pest_control').delete().eq('id', id);
+  if(error){ alert('删除失败 Delete failed: '+error.message); return; }
+  loadPest();
+}
+async function addPest(){
+  const record = {
+    log_date: document.getElementById('p-date').value || null,
+    area: document.getElementById('p-area').value.trim() || null,
+    pest_type: document.getElementById('p-type').value.split(' ')[0],
+    treatment: document.getElementById('p-treat').value.trim() || null,
+    provider_method: document.getElementById('p-provider').value.trim() || null,
+    followup_required: document.getElementById('p-followup').value,
+    next_due: document.getElementById('p-next').value || null,
+    recorded_by: document.getElementById('p-by').value.trim() || null
+  };
+  if(!record.treatment){ return; }
+  const { error } = pEditId
+    ? await sb.from('pest_control').update(record).eq('id', pEditId)
+    : await sb.from('pest_control').insert([record]);
+  if(error){ alert('保存失败 Save failed: '+error.message); return; }
+  cancelPestEdit();
+  loadPest();
+}
+
+// ---------- INCIDENTS ----------
+let iEditId = null;
+async function loadIncidents(){
+  const tbl = emptyRow('i-table');
+  const { data, error } = await sb.from('incidents').select('*').order('log_date', {ascending:false});
+  if(error){ const msg = (error && (error.message||error.details)) || String(error); showErr('加载失败 Load error: '+msg); console.error(msg); return; }
+  data.forEach(r=>{
+    const row = tbl.insertRow(-1);
+    row.innerHTML = `<td>${r.log_date||'—'}</td><td><span class="pill a">${r.incident_type||'—'}</span></td><td>${r.description||'—'}</td><td>${r.mpi_notified||'—'}</td><td>${r.immediate_action||'—'}</td><td>${r.followup_action||'—'}</td><td>${r.closed_by||'—'}</td><td>${r.date_closed||'未结案 Open'}</td><td class="small" style="white-space:nowrap;"><button class="btn" style="padding:4px 8px;font-size:11px;" onclick="editIncident(${r.id})">编辑</button> <button class="btn" style="padding:4px 8px;font-size:11px;color:#B23A2E;" onclick="deleteIncident(${r.id})">删除</button></td>`;
+  });
+}
+async function editIncident(id){
+  const { data, error } = await sb.from('incidents').select('*').eq('id', id).single();
+  if(error){ alert('读取失败 Load failed: '+error.message); return; }
+  document.getElementById('i-date').value = data.log_date || '';
+  if(data.incident_type) document.querySelectorAll('#i-type option').forEach(o=>{ if(o.value.split(' ')[0]===data.incident_type) document.getElementById('i-type').value = o.value; });
+  document.getElementById('i-desc').value = data.description || '';
+  document.getElementById('i-mpi').value = data.mpi_notified || '';
+  document.getElementById('i-immediate').value = data.immediate_action || '';
+  document.getElementById('i-followup').value = data.followup_action || '';
+  document.getElementById('i-closedby').value = data.closed_by || '';
+  document.getElementById('i-closeddate').value = data.date_closed || '';
+  iEditId = id;
+  document.getElementById('i-savebtn').textContent = '保存修改 Save changes';
+  document.getElementById('i-cancelbtn').style.display = 'inline-block';
+  document.getElementById('i-date').scrollIntoView({behavior:'smooth', block:'center'});
+}
+function cancelIncidentEdit(){
+  iEditId = null;
+  ['i-desc','i-mpi','i-immediate','i-followup','i-closedby','i-closeddate'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('i-savebtn').textContent = '保存记录 Save';
+  document.getElementById('i-cancelbtn').style.display = 'none';
+}
+async function deleteIncident(id){
+  if(!confirm('确定删除这条记录吗？此操作无法撤销。\nDelete this record? This cannot be undone.')) return;
+  const { error } = await sb.from('incidents').delete().eq('id', id);
+  if(error){ alert('删除失败 Delete failed: '+error.message); return; }
+  loadIncidents();
+}
+async function addIncident(){
+  const record = {
+    log_date: document.getElementById('i-date').value || null,
+    incident_type: document.getElementById('i-type').value.split(' ')[0],
+    description: document.getElementById('i-desc').value.trim() || null,
+    mpi_notified: document.getElementById('i-mpi').value.trim() || null,
+    immediate_action: document.getElementById('i-immediate').value.trim() || null,
+    followup_action: document.getElementById('i-followup').value.trim() || null,
+    closed_by: document.getElementById('i-closedby').value.trim() || null,
+    date_closed: document.getElementById('i-closeddate').value || null
+  };
+  if(!record.description){ return; }
+  const { error } = iEditId
+    ? await sb.from('incidents').update(record).eq('id', iEditId)
+    : await sb.from('incidents').insert([record]);
+  if(error){ alert('保存失败 Save failed: '+error.message); return; }
+  cancelIncidentEdit();
+  loadIncidents();
+}
+
+// ---------- HYGIENE ----------
+let hEditId = null;
+async function loadHygiene(){
+  const tbl = emptyRow('h-table');
+  const { data, error } = await sb.from('hygiene').select('*').order('log_date', {ascending:false});
+  if(error){ const msg = (error && (error.message||error.details)) || String(error); showErr('加载失败 Load error: '+msg); console.error(msg); return; }
+  data.forEach(r=>{
+    const row = tbl.insertRow(-1);
+    row.innerHTML = `<td>${r.log_date||'—'}</td><td>${r.area_checked||'—'}</td><td>${r.cleaning_completed||'—'}</td><td>${r.debris_removed||'—'}</td><td>${r.equipment_cleaned||'—'}</td><td>${r.issues_found||'—'}</td><td>${r.action_taken||'—'}</td><td>${r.checked_by||'—'}</td><td class="small" style="white-space:nowrap;"><button class="btn" style="padding:4px 8px;font-size:11px;" onclick="editHygiene(${r.id})">编辑</button> <button class="btn" style="padding:4px 8px;font-size:11px;color:#B23A2E;" onclick="deleteHygiene(${r.id})">删除</button></td>`;
+  });
+}
+async function editHygiene(id){
+  const { data, error } = await sb.from('hygiene').select('*').eq('id', id).single();
+  if(error){ alert('读取失败 Load failed: '+error.message); return; }
+  document.getElementById('h-date').value = data.log_date || '';
+  document.getElementById('h-area').value = data.area_checked || document.getElementById('h-area').value;
+  document.getElementById('h-clean').value = data.cleaning_completed || document.getElementById('h-clean').value;
+  document.getElementById('h-debris').value = data.debris_removed || document.getElementById('h-debris').value;
+  document.getElementById('h-equip').value = data.equipment_cleaned || document.getElementById('h-equip').value;
+  document.getElementById('h-issue').value = data.issues_found || '';
+  document.getElementById('h-action').value = data.action_taken || '';
+  document.getElementById('h-by').value = data.checked_by || '';
+  hEditId = id;
+  document.getElementById('h-savebtn').textContent = '保存修改 Save changes';
+  document.getElementById('h-cancelbtn').style.display = 'inline-block';
+  document.getElementById('h-date').scrollIntoView({behavior:'smooth', block:'center'});
+}
+function cancelHygieneEdit(){
+  hEditId = null;
+  ['h-issue','h-by','h-action'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('h-savebtn').textContent = '保存记录 Save';
+  document.getElementById('h-cancelbtn').style.display = 'none';
+}
+async function deleteHygiene(id){
+  if(!confirm('确定删除这条记录吗？此操作无法撤销。\nDelete this record? This cannot be undone.')) return;
+  const { error } = await sb.from('hygiene').delete().eq('id', id);
+  if(error){ alert('删除失败 Delete failed: '+error.message); return; }
+  loadHygiene();
+}
+async function addHygiene(){
+  const record = {
+    log_date: document.getElementById('h-date').value || null,
+    area_checked: document.getElementById('h-area').value,
+    cleaning_completed: document.getElementById('h-clean').value,
+    debris_removed: document.getElementById('h-debris').value,
+    equipment_cleaned: document.getElementById('h-equip').value,
+    issues_found: document.getElementById('h-issue').value.trim() || '无 None',
+    action_taken: document.getElementById('h-action').value.trim() || null,
+    checked_by: document.getElementById('h-by').value.trim() || null
+  };
+  if(!record.checked_by){ return; }
+  const { error } = hEditId
+    ? await sb.from('hygiene').update(record).eq('id', hEditId)
+    : await sb.from('hygiene').insert([record]);
+  if(error){ alert('保存失败 Save failed: '+error.message); return; }
+  cancelHygieneEdit();
+  loadHygiene();
+}
+
+// ---------- TRAINING REGISTER (Appendix A) ----------
+let tEditId = null;
+async function loadTraining(){
+  const tbl = document.getElementById('t-table');
+  while(tbl.rows.length > 1){ tbl.deleteRow(1); }
+  const { data, error } = await sb.from('training_register').select('*').order('log_date', {ascending:false});
+  if(error){ const msg = (error && (error.message||error.details)) || String(error); showErr('加载失败 Load error: '+msg); console.error(msg); return; }
+  data.forEach(r=>{
+    const row = tbl.insertRow(-1);
+    row.innerHTML = `<td>${r.log_date||'—'}</td><td>${r.topic||'—'}</td><td>${r.attendees||'—'}</td><td class="small">待签名 pending</td><td class="small" style="white-space:nowrap;"><button class="btn" style="padding:4px 8px;font-size:11px;" onclick="editTraining(${r.id})">编辑</button> <button class="btn" style="padding:4px 8px;font-size:11px;color:#B23A2E;" onclick="deleteTraining(${r.id})">删除</button></td>`;
+  });
+}
+async function editTraining(id){
+  const { data, error } = await sb.from('training_register').select('*').eq('id', id).single();
+  if(error){ alert('读取失败 Load failed: '+error.message); return; }
+  document.getElementById('t-date').value = data.log_date || '';
+  document.getElementById('t-topic').value = data.topic || '';
+  document.getElementById('t-names').value = data.attendees || '';
+  tEditId = id;
+  document.getElementById('t-savebtn').textContent = '保存修改 Save changes';
+  document.getElementById('t-cancelbtn').style.display = 'inline-block';
+  document.getElementById('t-date').scrollIntoView({behavior:'smooth', block:'center'});
+}
+function cancelTrainingEdit(){
+  tEditId = null;
+  document.getElementById('t-topic').value=''; document.getElementById('t-names').value='';
+  document.getElementById('t-savebtn').textContent = '记录出席 Record attendance';
+  document.getElementById('t-cancelbtn').style.display = 'none';
+}
+async function deleteTraining(id){
+  if(!confirm('确定删除这条记录吗？此操作无法撤销。\nDelete this record? This cannot be undone.')) return;
+  const { error } = await sb.from('training_register').delete().eq('id', id);
+  if(error){ alert('删除失败 Delete failed: '+error.message); return; }
+  loadTraining();
+}
+async function addTraining(){
+  const record = {
+    log_date: document.getElementById('t-date').value || null,
+    topic: document.getElementById('t-topic').value.trim() || null,
+    attendees: document.getElementById('t-names').value.trim() || null
+  };
+  if(!record.attendees){ return; }
+  const { error } = tEditId
+    ? await sb.from('training_register').update(record).eq('id', tEditId)
+    : await sb.from('training_register').insert([record]);
+  if(error){ alert('保存失败 Save failed: '+error.message); return; }
+  cancelTrainingEdit();
+  loadTraining();
+}
+
+// ---------- ACCESS LOG ----------
+let vEditId = null;
+async function loadAccess(){
+  const tbl = emptyRow('v-table');
+  const { data, error } = await sb.from('access_log').select('*').order('log_date', {ascending:false});
+  if(error){ const msg = (error && (error.message||error.details)) || String(error); showErr('加载失败 Load error: '+msg); console.error(msg); return; }
+  data.forEach(r=>{
+    const row = tbl.insertRow(-1);
+    const confirmBadge = r.confirmed==='Y' ? '<span class="pill g">已确认 ✓</span>' : '<span class="pill n">未确认</span>';
+    row.innerHTML = `<td>${r.log_date||'—'}</td><td>${r.visitor_name||'—'}</td><td>${r.company||'—'}</td><td>${r.purpose||'—'}</td><td>${r.time_in||'—'}</td><td>${r.time_out||'—'}</td><td>${r.escorted_by||'—'}</td><td class="mono">${r.order_no||'—'}</td><td>${confirmBadge}</td><td class="small" style="white-space:nowrap;"><button class="btn" style="padding:4px 8px;font-size:11px;" onclick="editVisitor(${r.id})">编辑</button> <button class="btn" style="padding:4px 8px;font-size:11px;color:#B23A2E;" onclick="deleteVisitor(${r.id})">删除</button></td>`;
+  });
+}
+async function editVisitor(id){
+  const { data, error } = await sb.from('access_log').select('*').eq('id', id).single();
+  if(error){ alert('读取失败 Load failed: '+error.message); return; }
+  document.getElementById('v-date').value = data.log_date || '';
+  document.getElementById('v-name').value = data.visitor_name || '';
+  document.getElementById('v-org').value = data.company || '';
+  document.getElementById('v-purpose').value = data.purpose || '';
+  document.getElementById('v-in').value = data.time_in || '';
+  document.getElementById('v-out').value = data.time_out || '';
+  document.getElementById('v-escort').value = data.escorted_by || '';
+  document.getElementById('v-orderno').value = data.order_no || '';
+  document.getElementById('v-confirm').checked = data.confirmed === 'Y';
+  vEditId = id;
+  document.getElementById('v-savebtn').textContent = '保存修改 Save changes';
+  document.getElementById('v-cancelbtn').style.display = 'inline-block';
+  document.getElementById('v-date').scrollIntoView({behavior:'smooth', block:'center'});
+}
+function cancelVisitorEdit(){
+  vEditId = null;
+  ['v-name','v-org','v-purpose','v-in','v-out','v-escort','v-orderno'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('v-confirm').checked = false;
+  document.getElementById('v-savebtn').textContent = '保存登记 Save';
+  document.getElementById('v-cancelbtn').style.display = 'none';
+}
+async function deleteVisitor(id){
+  if(!confirm('确定删除这条记录吗？此操作无法撤销。\nDelete this record? This cannot be undone.')) return;
+  const { error } = await sb.from('access_log').delete().eq('id', id);
+  if(error){ alert('删除失败 Delete failed: '+error.message); return; }
+  loadAccess();
+}
+async function addVisitor(){
+  const record = {
+    log_date: document.getElementById('v-date').value || null,
+    visitor_name: document.getElementById('v-name').value.trim() || null,
+    company: document.getElementById('v-org').value.trim() || null,
+    purpose: document.getElementById('v-purpose').value.trim() || null,
+    time_in: document.getElementById('v-in').value || null,
+    time_out: document.getElementById('v-out').value || null,
+    escorted_by: document.getElementById('v-escort').value.trim() || null,
+    order_no: document.getElementById('v-orderno').value.trim() || null,
+    confirmed: document.getElementById('v-confirm').checked ? 'Y' : 'N'
+  };
+  if(!record.visitor_name){ return; }
+  const { error } = vEditId
+    ? await sb.from('access_log').update(record).eq('id', vEditId)
+    : await sb.from('access_log').insert([record]);
+  if(error){ alert('保存失败 Save failed: '+error.message); return; }
+  cancelVisitorEdit();
+  loadAccess();
+}
+
+function renderCertStatuses(){
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  document.querySelectorAll('#cert-table tr[data-expiry]').forEach(row=>{
+    const expiry = new Date(row.dataset.expiry);
+    const daysLeft = Math.round((expiry - today) / 86400000);
+    const cell = row.querySelector('.cert-status');
+    let html;
+    if(daysLeft < 0){
+      html = '<span class="stamp bad"><span class="ring"></span>已过期 Expired</span>';
+    }else if(daysLeft <= 7){
+      html = `<span class="stamp warn"><span class="ring"></span>即将到期 · ${daysLeft}天 Expiring</span>`;
+    }else{
+      html = '<span class="stamp ok"><span class="ring"></span>有效 Valid</span>';
+    }
+    cell.innerHTML = html;
+  });
+}
+
+// ---------- site plan image (stored in the private data repository) ----------
+const SITEPLAN_PATH = 'siteplan/current.img';
+let siteplanObjectUrl = null;
+
+async function siteplanMeta(){
+  const res = await ghFetch(SITEPLAN_PATH);
+  if(res.status === 404) return null;
+  if(!res.ok) throw await ghError(res);
+  return await res.json();
+}
+
+async function loadSitePlan(){
+  const img = document.getElementById('siteplanImg');
+  const svg = document.getElementById('siteplanSvg');
+  const showDefault = ()=>{ img.style.display = 'none'; svg.style.display = 'block'; };
+  if(!ghToken()){ showDefault(); return; }
+  try{
+    const res = await ghFetch(SITEPLAN_PATH, { accept:'application/vnd.github.raw' });
+    if(res.status === 404){ showDefault(); return; }
+    if(!res.ok) throw await ghError(res);
+    const blob = await res.blob();
+    if(siteplanObjectUrl) URL.revokeObjectURL(siteplanObjectUrl);
+    siteplanObjectUrl = URL.createObjectURL(blob);
+    img.onload = ()=>{ img.style.display = 'block'; svg.style.display = 'none'; };
+    img.onerror = showDefault;
+    img.src = siteplanObjectUrl;
+  }catch(e){
+    console.error('loadSitePlan error: ' + e.message);
+    showDefault();
+  }
+}
+
+function fileToBase64(file){
+  return new Promise((resolve, reject)=>{
+    const fr = new FileReader();
+    fr.onload = ()=>resolve(String(fr.result).split(',')[1]);
+    fr.onerror = ()=>reject(fr.error);
+    fr.readAsDataURL(file);
+  });
+}
+
+async function uploadSitePlan(){
+  const fileInput = document.getElementById('siteplanFile');
+  const msg = document.getElementById('siteplanMsg');
+  const file = fileInput.files[0];
+  if(!file){ msg.textContent = '请先选择一张图片 Please choose an image first'; msg.style.color = '#B23A2E'; return; }
+  if(file.size > 20 * 1024 * 1024){ msg.textContent = '图片太大，请小于 20MB Image too large (max 20MB)'; msg.style.color = '#B23A2E'; return; }
+  msg.textContent = '上传中... Uploading...';
+  msg.style.color = 'var(--muted)';
+  try{
+    const content = await fileToBase64(file);
+    const meta = await siteplanMeta();
+    const body = { message: 'siteplan: 更新平面图 update', content, branch: GH_BRANCH };
+    if(meta && meta.sha) body.sha = meta.sha;
+    const res = await ghFetch(SITEPLAN_PATH, { method:'PUT', body });
+    if(!res.ok) throw await ghError(res);
+    msg.textContent = '已更新 Updated ✓';
+    msg.style.color = '#1E7A4C';
+    fileInput.value = '';
+    loadSitePlan();
+  }catch(e){
+    msg.textContent = '上传失败 Upload failed: ' + e.message;
+    msg.style.color = '#B23A2E';
+    showErr('Site plan upload error: ' + e.message);
+  }
+}
+
+async function resetSitePlan(){
+  const msg = document.getElementById('siteplanMsg');
+  try{
+    const meta = await siteplanMeta();
+    if(meta && meta.sha){
+      const res = await ghFetch(SITEPLAN_PATH, { method:'DELETE', body:{ message:'siteplan: 恢复默认图 reset', sha: meta.sha, branch: GH_BRANCH } });
+      if(!res.ok) throw await ghError(res);
+    }
+    msg.textContent = '已恢复默认矢量图 Restored default diagram';
+    msg.style.color = '#1E7A4C';
+    loadSitePlan();
+  }catch(e){
+    msg.textContent = '操作失败 Failed: ' + e.message;
+    msg.style.color = '#B23A2E';
+  }
+}
+
+function reloadAll(){
+  loadSitePlan();
+  loadDailyOps();
+  loadGoods();
+  loadPest();
+  loadIncidents();
+  loadHygiene();
+  loadTraining();
+  loadAccess();
+}
+
+// ---------- initial load ----------
+window.addEventListener('DOMContentLoaded', ()=>{
+  renderCertStatuses();
+  if(!ghToken()){ openTokenDialog(); return; }
+  reloadAll();
+});
+</script>
+<div id="tok-overlay">
+  <div id="tok-box">
+    <h3>数据连接设置</h3>
+    <div class="en">Data connection · GitHub access token</div>
+    <input type="password" id="tok-input" placeholder="github_pat_..." autocomplete="off">
+    <div class="tok-msg" id="tok-msg"></div>
+    <div class="tok-note">记录保存在公司私有仓库 <span class="mono">eteragroupnz-2026/etera-tf-data</span>。令牌只保存在本设备的浏览器里，每台设备第一次使用时输入一次即可。<br>Records are stored in the company's private repository. The token is kept only on this device.</div>
+    <div class="tok-actions">
+      <button class="btn" onclick="closeTokenDialog()">取消 Cancel</button>
+      <button class="btn primary" onclick="saveTokenFromDialog()">连接 Connect</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>

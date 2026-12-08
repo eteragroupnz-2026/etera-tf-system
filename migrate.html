@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TF 数据迁移 · Supabase → GitHub</title>
+<style>
+  body{ font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; background:#EDEFEC; color:#1A211D; margin:0; padding:24px; }
+  .box{ max-width:640px; margin:0 auto; background:#fff; border-radius:10px; padding:24px; box-shadow:0 2px 10px rgba(0,0,0,.06); }
+  h1{ font-size:19px; margin:0 0 4px; }
+  .en{ font-size:12px; color:#5B6560; margin-bottom:16px; }
+  label{ display:block; font-size:13px; margin:12px 0 4px; }
+  input{ width:100%; box-sizing:border-box; padding:10px; border:1px solid #D8DAD3; border-radius:8px; font-family:monospace; font-size:12px; }
+  button{ margin-top:16px; background:#A2124C; color:#fff; border:0; border-radius:8px; padding:10px 18px; font-size:14px; cursor:pointer; }
+  button:disabled{ background:#999; cursor:default; }
+  #log{ margin-top:18px; font-family:monospace; font-size:12px; white-space:pre-wrap; background:#F6F7F4; border-radius:8px; padding:12px; min-height:60px; }
+  .note{ font-size:12px; color:#5B6560; line-height:1.6; }
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>TF 数据迁移</h1>
+  <div class="en">One-time migration · Supabase → eteragroupnz-2026/etera-tf-data</div>
+  <div class="note">先在 Supabase 后台 Restore 项目，再运行本页面。可以重复运行：上次从 Supabase 导入的记录会被替换，不会重复；迁移后在新系统里新增的记录会保留。<br>Restore the Supabase project first. Safe to run again — previously imported rows are replaced, new rows are kept.</div>
+  <label>GitHub 访问令牌 Access token</label>
+  <input type="password" id="tok" placeholder="github_pat_...">
+  <button id="go" onclick="run()">开始迁移 Start migration</button>
+  <div id="log"></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = 'https://dzzanobburntbpbsmnwo.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_lcz0yE_dbC4VDzMzWNlQLQ_g2XAZMpa';
+const GH_OWNER = 'eteragroupnz-2026', GH_REPO = 'etera-tf-data', GH_BRANCH = 'main';
+const GH_TOKEN_KEY = 'etera_tf_gh_token';
+const TABLES = ['daily_ops','goods_receipt','access_log','training_register','pest_control','incidents','hygiene'];
+const GH_API = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/`;
+
+try{ document.getElementById('tok').value = localStorage.getItem(GH_TOKEN_KEY) || ''; }catch(e){}
+const logEl = document.getElementById('log');
+function log(m){ logEl.textContent += m + '\n'; }
+
+function b64Bytes(bytes){ let bin=''; for(let i=0;i<bytes.length;i+=0x8000){ bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000)); } return btoa(bin); }
+function b64Utf8(s){ return b64Bytes(new TextEncoder().encode(s)); }
+function unb64Utf8(b){ const bin=atob(b.replace(/\s/g,'')); const u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i); return new TextDecoder().decode(u); }
+
+async function gh(path, token, method='GET', body=null, accept='application/vnd.github+json'){
+  const url = GH_API + path.split('/').map(encodeURIComponent).join('/') + (method==='GET' ? `?ref=${GH_BRANCH}&_=${Date.now()}` : '');
+  const headers = { 'Authorization':'Bearer '+token, 'Accept':accept, 'X-GitHub-Api-Version':'2022-11-28' };
+  if(body) headers['Content-Type']='application/json';
+  return fetch(url, { method, headers, cache:'no-store', body: body?JSON.stringify(body):undefined });
+}
+async function ghErr(res){ let m=res.status+' '+res.statusText; try{ const j=await res.json(); if(j.message) m+=' — '+j.message; }catch(e){} return m; }
+
+async function run(){
+  const btn = document.getElementById('go');
+  const token = document.getElementById('tok').value.trim();
+  logEl.textContent = '';
+  if(!token){ log('请先输入令牌 Token required'); return; }
+  btn.disabled = true;
+  try{
+    const repo = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}`, { headers:{ 'Authorization':'Bearer '+token }, cache:'no-store' });
+    if(!repo.ok){ log('✗ 无法访问仓库 Cannot access repository: ' + await ghErr(repo)); return; }
+    try{ localStorage.setItem(GH_TOKEN_KEY, token); }catch(e){}
+    if(typeof supabase === 'undefined'){ log('✗ Supabase 库加载失败 Library failed to load'); return; }
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth:{ persistSession:false, autoRefreshToken:false, detectSessionInUrl:false } });
+
+    let total = 0;
+    for(const t of TABLES){
+      const { data, error } = await sb.from(t).select('*').order('id', { ascending:true });
+      if(error){ log(`✗ ${t}: 读取 Supabase 失败 ${error.message}（项目是否已 Restore？）`); continue; }
+      const imported = data.map(r=>({ ...r, _src:'supabase' }));
+      const path = `data/${t}.json`;
+      const cur = await gh(path, token);
+      let sha = null, existing = [];
+      if(cur.ok){
+        const j = await cur.json(); sha = j.sha;
+        let text = j.content ? unb64Utf8(j.content) : '';
+        if(!j.content){ const raw = await gh(path, token, 'GET', null, 'application/vnd.github.raw'); text = await raw.text(); }
+        existing = JSON.parse(text || '[]');
+      }else if(cur.status !== 404){ log(`✗ ${t}: ${await ghErr(cur)}`); continue; }
+      const keep = existing.filter(r=>r._src !== 'supabase');
+      let maxId = imported.reduce((m,r)=>Math.max(m, Number(r.id)||0), 0);
+      const usedIds = new Set(imported.map(r=>String(r.id)));
+      const kept = keep.map(r=> usedIds.has(String(r.id)) || Number(r.id) <= maxId ? { ...r, id: ++maxId } : r);
+      const rows = imported.concat(kept);
+      const body = { message:`migrate ${t} from Supabase (${imported.length})`, content:b64Utf8(JSON.stringify(rows,null,1)), branch:GH_BRANCH };
+      if(sha) body.sha = sha;
+      const put = await gh(path, token, 'PUT', body);
+      if(!put.ok){ log(`✗ ${t}: 写入失败 ${await ghErr(put)}`); continue; }
+      total += imported.length;
+      log(`✓ ${t}: ${imported.length} 条已导入` + (kept.length ? `，保留新系统记录 ${kept.length} 条` : ''));
+    }
+
+    const imgUrl = `${SUPABASE_URL}/storage/v1/object/public/siteplan/current.png?t=${Date.now()}`;
+    const img = await fetch(imgUrl, { cache:'no-store' }).catch(()=>null);
+    if(img && img.ok){
+      const bytes = new Uint8Array(await img.arrayBuffer());
+      const p = 'siteplan/current.img';
+      const cur = await gh(p, token);
+      const body = { message:'migrate siteplan image', content:b64Bytes(bytes), branch:GH_BRANCH };
+      if(cur.ok){ body.sha = (await cur.json()).sha; }
+      const put = await gh(p, token, 'PUT', body);
+      log(put.ok ? '✓ 平面图图片已导入 Site plan image migrated' : '✗ 平面图图片 ' + await ghErr(put));
+    }else{
+      log('— 没有上传过的平面图图片（使用默认矢量图）No uploaded site plan image');
+    }
+    log(`\n完成 Done — 共 ${total} 条记录 records`);
+  }catch(e){
+    log('✗ 出错 Error: ' + e.message);
+  }finally{
+    btn.disabled = false;
+  }
+}
+</script>
+</body>
+</html>
